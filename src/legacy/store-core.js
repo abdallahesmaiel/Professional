@@ -5025,7 +5025,19 @@ function syncCartWithProducts() {
 // ============================================================
 // ===== Flash Sale =====
 // ============================================================
-let flashSaleSettings = { status: 'inactive', count: 4, endTime: null };
+let flashSaleSettings = { status: 'inactive', count: 4, endTime: null, autoReset: false, periodMs: 0 };
+
+// عرض متكرر (autoReset = true في لوحة التحكم): لما الوقت ينتهي بيبدأ دورة جديدة بنفس المدة تلقائياً.
+// الحساب بيتم عند كل زائر من قيمة endTime + المدة (من غير ما نكتب في قاعدة البيانات)، فبيشتغل حتى لو محدش فاتح لوحة التحكم.
+function flashEffectiveEnd() {
+  const s = flashSaleSettings, end = s.endTime;
+  if (!Number.isFinite(end) || end <= 0) return end;
+  const now = flashNow();
+  if (s.autoReset === true && s.periodMs >= 60000 && now > end) {
+    return end + Math.ceil((now - end) / s.periodMs) * s.periodMs;
+  }
+  return end;
+}
 
 // وقت السيرفر (مش ساعة جهاز العميل) عشان الوقت يكون واحد عند كل المستخدمين
 function flashNow() { return Date.now() + (typeof promoServerOffset === 'number' ? promoServerOffset : 0); }
@@ -5066,8 +5078,15 @@ function applyFlashSaleData(snap) {
     flashSaleSettings.status = data.status || 'inactive';
     flashSaleSettings.count = data.count || 4;
     flashSaleSettings.endTime = flashEndFromData(data);
+    flashSaleSettings.autoReset = data.autoReset === true;
+    let per = 0;
+    if (Number(data.durationMs) > 0) per = Number(data.durationMs);
+    else if (Number(data.durationMinutes) > 0) per = Number(data.durationMinutes) * 60000;
+    else if (Number(data.durationHours) > 0 || Number(data.hours) > 0) per = Number(data.durationHours || data.hours) * 3600000;
+    else if (Number(data.duration) > 0) per = Number(data.duration) <= 720 ? Number(data.duration) * 3600000 : Number(data.duration);
+    flashSaleSettings.periodMs = per;
   } else {
-    flashSaleSettings = { status: 'inactive', count: 4, endTime: null };
+    flashSaleSettings = { status: 'inactive', count: 4, endTime: null, autoReset: false, periodMs: 0 };
   }
 }
 
@@ -5098,7 +5117,7 @@ function updateFlashSaleDisplay() {
   if (!container || !section) return;
   const isActive = flashSaleSettings.status === 'active';
   const hasEnd = Number.isFinite(flashSaleSettings.endTime) && flashSaleSettings.endTime > 0;
-  const isExpired = hasEnd && flashNow() > flashSaleSettings.endTime;
+  const isExpired = hasEnd && flashNow() > flashEffectiveEnd();
   const hasProducts = allProducts.some(p => p.discountType !== 'none' && parseFloat(p.discountValue) > 0);
   
   if (isActive && !isExpired && hasProducts) {
@@ -5155,7 +5174,7 @@ function updateFlashSaleTimer() {
   const hasEnd = Number.isFinite(flashSaleSettings.endTime) && flashSaleSettings.endTime > 0;
   timerEl.style.display = hasEnd ? '' : 'none';
   if (!hasEnd) return;
-  const diff = Math.max(0, flashSaleSettings.endTime - flashNow());
+  const diff = Math.max(0, flashEffectiveEnd() - flashNow());
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff % 86400000) / 3600000);
   const minutes = Math.floor((diff % 3600000) / 60000);
@@ -7874,7 +7893,7 @@ setupCategoriesAndFilters();
   render: () => renderCartPage(),
   fbGet: async (path) => { if (!database) return null; const s = await get(ref(database, path)); return s.exists() ? s.val() : null; }
 };
-window.__store = { price: (p) => getEffectivePrice(p).finalPrice, toggleWish: (id) => toggleWishlist(id), thumb: getThumbnailUrl, get products(){ return allProducts; }, get wishlist(){ return wishlist; }, get flashEnd(){ return (flashSaleSettings.status === 'active' && Number.isFinite(flashSaleSettings.endTime) && flashSaleSettings.endTime > 0) ? flashSaleSettings.endTime : null; }, now(){ return flashNow(); } };
+window.__store = { price: (p) => getEffectivePrice(p).finalPrice, toggleWish: (id) => toggleWishlist(id), thumb: getThumbnailUrl, get products(){ return allProducts; }, get wishlist(){ return wishlist; }, get flashEnd(){ return (flashSaleSettings.status === 'active' && Number.isFinite(flashSaleSettings.endTime) && flashSaleSettings.endTime > 0) ? flashEffectiveEnd() : null; }, now(){ return flashNow(); } };
   window.closeProductDetail = closeProductDetail;
   window.goToCategory = goToCategory;
   window.renderReturnsPage = renderReturnsPage;
