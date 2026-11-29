@@ -1,0 +1,244 @@
+/* ===== v6: الوضع الداكن — طلباتي + التتبع + اختيار منطقة الشحن + إرشادات الدفع + باقي الأسطح (الفاتح لا يتغير) ===== */
+
+/* ---------- طلباتي: كارت الطلب ---------- */
+html.sx-dark .current-order-block{background:linear-gradient(135deg,#2A1B10,#22150C)!important;border:1px solid rgba(201,169,110,.4)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)!important;color:#F0E6D6!important}
+html.sx-dark .current-order-block p,html.sx-dark .current-order-block strong,html.sx-dark .current-order-block span{color:#EBDFCB!important}
+html.sx-dark .order-detail-breakdown{background:rgba(23,15,9,.75)!important;border-color:rgba(201,169,110,.32)!important}
+html.sx-dark .order-detail-breakdown .breakdown-row{color:#EBDFCB!important}
+html.sx-dark .order-detail-breakdown .breakdown-row.total{color:#E8CE8F!important;border-top-color:rgba(201,169,110,.38)!important}
+html.sx-dark .order-items-preview{background:rgba(23,15,9,.8)!important;border-color:rgba(201,169,110,.28)!important;color:#F0E6D6!important}
+html.sx-dark .order-items-preview>small{color:#CDBB9E!important}
+html.sx-dark .order-item-mini{color:#EBDFCB!important;border-bottom-color:rgba(201,169,110,.22)!important}
+html.sx-dark .order-item-mini small{color:#E8CE8F!important}
+/* شارات حالة الطلب */
+html.sx-dark .badge-pending{background:rgba(245,158,11,.18)!important;color:#FFD58A!important;border-color:rgba(245,158,11,.5)!important}
+html.sx-dark .badge-accepted{background:rgba(59,130,246,.2)!important;color:#9CC2FF!important;border-color:rgba(156,194,255,.45)!important}
+html.sx-dark .badge-delivering{background:rgba(16,185,129,.18)!important;color:#7FE8BC!important;border-color:rgba(16,185,129,.45)!important}
+html.sx-dark .badge-shipped{background:rgba(96,165,250,.18)!important;color:#9CC2FF!important;border-color:rgba(96,165,250,.45)!important}
+html.sx-dark .badge-delivered{background:rgba(201,169,110,.18)!important;color:#EBDFCB!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .badge-returned{background:rgba(16,185,129,.18)!important;color:#7FE8BC!important;border-color:rgba(52,211,153,.45)!important}
+html.sx-dark .badge-rejected,html.sx-dark .badge-cancelled{background:rgba(225,29,72,.18)!important;color:#FF9DB0!important;border-color:rgba(255,143,163,.5)!important}
+/* عدادات وسبب الرفض */
+html.sx-dark .timer-badge{background:rgba(245,158,11,.16)!important;color:#FFD58A!important;border:1px solid rgba(245,158,11,.4)}
+html.sx-dark .timer-badge.danger{background:rgba(225,29,72,.16)!important;color:#FF9DB0!important;border:1px solid rgba(255,143,163,.4)}
+html.sx-dark .rejection-reason{background:rgba(225,29,72,.14)!important;border-color:rgba(255,143,163,.45)!important;color:#FF9DB0!important}
+/* أزرار كارت الطلب */
+html.sx-dark .btn-outline{color:#E8CE8F!important;border-color:rgba(232,206,143,.6)!important;background:rgba(36,23,16,.55)!important}
+html.sx-dark .btn-outline:hover{background:rgba(201,169,110,.18)!important}
+html.sx-dark .btn-danger{color:#FF9DB0!important;border-color:rgba(255,143,163,.5)!important}
+html.sx-dark .btn-danger:hover{background:#e11d48!important;color:#fff!important}
+html.sx-dark .btn-primary{background:linear-gradient(135deg,#E8CE8F,#C9A96E)!important;color:#1A0F07!important;box-shadow:0 4px 14px rgba(0,0,0,.5)!important}
+html.sx-dark .btn-gold{background:linear-gradient(135deg,#E8CE8F,#C9A96E)!important;color:#1A0F07!important;box-shadow:0 4px 14px rgba(0,0,0,.5)!important}
+
+/* ---------- تتبع الطلب ---------- */
+html.sx-dark .mk-modal{background:#241710!important;color:#F0E6D6!important;border:1px solid rgba(201,169,110,.35)!important;box-shadow:0 30px 70px rgba(0,0,0,.65)!important}
+html.sx-dark .mk-modal b{color:#F5EBDA!important}
+html.sx-dark .mk-tl li{color:#A8967A!important}
+html.sx-dark .mk-tl li:before{background:#4A3423!important}
+html.sx-dark .mk-tl li:after{background:#3A2A1C!important}
+html.sx-dark .mk-tl li.done{color:#EBDFCB!important;font-weight:700}
+html.sx-dark .mk-tl li.done:before{background:#2e9e5b!important}
+html.sx-dark .mk-tl li.cur{color:#E8CE8F!important}
+html.sx-dark .mk-tl li.cur:before{background:#E8CE8F!important;box-shadow:0 0 0 4px rgba(232,206,143,.25)!important}
+html.sx-dark .mk-x{background:#3A2A1C!important;color:#F0E6D6!important}
+
+/* ---------- اختيار منطقة الشحن (القائمة السفلية) ---------- */
+html.sx-dark .zone-sheet{background:#1D130B!important;color:#F0E6D6!important;border:1px solid rgba(201,169,110,.35)!important;box-shadow:0 -12px 40px rgba(0,0,0,.6)!important}
+html.sx-dark .zone-sheet h4{color:#F4E3B6!important}
+html.sx-dark .zone-sheet input{background:#170F09!important;color:#F0E6D6!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .zone-sheet input::placeholder{color:#9B8667!important}
+html.sx-dark .zone-sheet input:focus{border-color:#E8CE8F!important}
+html.sx-dark .zone-grp{color:#CDBB9E!important}
+html.sx-dark .zone-row{color:#F0E6D6!important}
+html.sx-dark .zone-row small{color:#E8CE8F!important}
+html.sx-dark .zone-row:active,html.sx-dark .zone-row.sel{background:rgba(201,169,110,.2)!important}
+html.sx-dark .zone-empty{color:#CDBB9E!important}
+html.sx-dark .zone-select-wrap select:required:invalid{color:#CDBB9E!important}
+html.sx-dark .zone-select-wrap option,html.sx-dark .zone-select-wrap optgroup{background:#1D130B;color:#F0E6D6}
+/* رسوم التوصيل */
+html.sx-dark .zone-price{background:rgba(201,169,110,.14)!important;border-color:rgba(201,169,110,.5)!important}
+html.sx-dark .zone-price i{color:#E8CE8F!important}
+html.sx-dark .zone-price.free{background:rgba(16,185,129,.14)!important;border-color:rgba(16,185,129,.5)!important;color:#7FE8BC!important}
+html.sx-dark .zone-price.free span{color:#7FE8BC!important}
+html.sx-dark .zone-price.free i{color:#5FE3A8!important}
+/* تلميح الهاتف والملاحظات المحفوظة */
+html.sx-dark .phone-hint{color:#CDBB9E!important}
+html.sx-dark .phone-hint.ok{color:#5FE3A8!important}
+html.sx-dark .phone-hint.bad{color:#FF9DB0!important}
+html.sx-dark .checkout-saved-note{background:rgba(16,185,129,.14)!important;color:#7FE8BC!important;border:1px solid rgba(16,185,129,.35)}
+html.sx-dark .checkout-saved-note button{color:#7FE8BC!important}
+html.sx-dark #firstOrderFreeBadge{background:rgba(16,185,129,.14)!important;border-color:rgba(16,185,129,.45)!important;color:#7FE8BC!important}
+html.sx-dark .free-ship-hint{background:rgba(201,169,110,.13)!important;border-color:rgba(201,169,110,.45)!important;color:#F4E3B6!important}
+html.sx-dark .free-ship-hint i{color:#E8CE8F!important}
+html.sx-dark .free-ship-hint.reached{background:rgba(16,185,129,.14)!important;border-color:rgba(16,185,129,.45)!important;color:#7FE8BC!important}
+html.sx-dark .free-ship-hint.reached i{color:#5FE3A8!important}
+html.sx-dark #checkoutFeedback{background:#2E1E13!important;color:#F5EBDA!important;border:1px solid rgba(201,169,110,.4)!important}
+html.sx-dark .ck-box p{color:#DCCDB3!important}
+html.sx-dark #couponDiscountRow{color:#7FE8BC!important}
+html.sx-dark .pay-due{background:linear-gradient(135deg,#170D06,#2A1810)!important;border:1px solid rgba(201,169,110,.4)!important}
+html.sx-dark .pm-gh{color:#CDBB9E!important}
+html.sx-dark .pm-gh small{background:rgba(232,206,143,.16)!important;color:#F4E3B6!important}
+html.sx-dark .pm-tag.last{background:rgba(96,165,250,.18)!important;color:#9CC2FF!important}
+
+/* ---------- إرشادات الدفع (الخطوات والتعليمات) ---------- */
+html.sx-dark .pm-copy{background:#1B110A!important;border:1px solid rgba(201,169,110,.3)!important}
+html.sx-dark .pm-copy small{color:#CDBB9E!important}
+html.sx-dark .pm-copy b{color:#F4E3B6!important}
+html.sx-dark .pm-copy button{background:linear-gradient(135deg,#E8CE8F,#C9A96E)!important;color:#1A0F07!important}
+html.sx-dark .pm-copy button.done{background:#10B981!important;color:#04150E!important}
+html.sx-dark .pm-note{color:#CDBB9E!important}
+html.sx-dark .pm-nudge{background:rgba(245,158,11,.14)!important;color:#FFD58A!important;border:1px solid rgba(245,158,11,.35)}
+html.sx-dark .pm-nudge b{color:#FFE7A8!important}
+html.sx-dark .rv-pay-note{background:rgba(245,158,11,.14)!important;color:#FFD58A!important;border:1px solid rgba(245,158,11,.35)}
+html.sx-dark .rv-pay-note b{color:#FFE7A8!important}
+html.sx-dark .pm-steps li{color:#EBDFCB!important}
+html.sx-dark .pm-steps li::before{background:#E8CE8F!important;color:#1A0F07!important}
+html.sx-dark .deposit-notice .dn-numbers li{background:#1B110A!important;border-color:rgba(201,169,110,.4)!important;color:#F0E6D6!important}
+html.sx-dark .deposit-notice .dn-numbers li b{color:#F4E3B6!important}
+html.sx-dark .deposit-notice .dn-numbers button{background:linear-gradient(135deg,#E8CE8F,#C9A96E)!important;color:#1A0F07!important}
+
+/* ---------- شاشة نجاح الطلب / بيانات الدفع بعد الطلب ---------- */
+html.sx-dark .od-sheet{background:#1D130B!important;color:#F0E6D6!important;border:1px solid rgba(201,169,110,.35)!important}
+html.sx-dark .od-top{background:#1D130B!important}
+html.sx-dark .od-top b{color:#CDBB9E!important}
+html.sx-dark .od-x{background:#2E1E13!important;color:#F0E6D6!important}
+html.sx-dark .od-sheet h3{color:#F4E3B6!important}
+html.sx-dark .od-sub{color:#CDBB9E!important}
+html.sx-dark .od-meta{background:#241710!important;border-color:rgba(201,169,110,.3)!important}
+html.sx-dark .od-meta small{color:#CDBB9E!important}
+html.sx-dark .od-meta b{color:#F5EBDA!important}
+html.sx-dark .od-pay{background:#241710!important;border-color:rgba(201,169,110,.45)!important;color:#F0E6D6!important}
+html.sx-dark .od-pay h5{color:#F4E3B6!important}
+html.sx-dark .od-after{border-top-color:rgba(201,169,110,.4)!important}
+html.sx-dark .od-after label{color:#CDBB9E!important}
+html.sx-dark .od-after input{background:#170F09!important;color:#F0E6D6!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .od-btns button{background:#2E1E13!important;color:#E8CE8F!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .od-btns button.main{background:linear-gradient(135deg,#E8CE8F,#C9A96E)!important;color:#1A0F07!important}
+
+/* ---------- قارئ الباركود ---------- */
+html.sx-dark .barcode-reader-card strong{color:#F4E3B6!important}
+html.sx-dark body .barcode-scan-status:not(:empty){background:#1B110A!important;color:#F0E6D6!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .barcode-detail{background:#1B110A!important;border:1px solid rgba(201,169,110,.35)!important}
+html.sx-dark .barcode-detail-label{color:#CDBB9E!important}
+html.sx-dark .barcode-detail-value{color:#F4E3B6!important}
+
+/* ---------- نافذة استرداد المبلغ ---------- */
+html.sx-dark .refund-success-modal .modal-content{background:#241710!important;color:#F0E6D6!important;border:1px solid rgba(201,169,110,.4)!important}
+html.sx-dark #refundModalTitle{color:#F4E3B6!important}
+html.sx-dark #refundModalMessage{color:#DCCDB3!important}
+html.sx-dark #refundModalAmount{color:#7FE8BC!important}
+html.sx-dark #refundModalClose{background:linear-gradient(135deg,#E8CE8F,#C9A96E)!important;color:#1A0F07!important}
+
+/* ---------- المرتجعات ---------- */
+html.sx-dark .return-item-row{background:#1B110A!important;border-color:rgba(201,169,110,.32)!important;color:#F0E6D6!important}
+html.sx-dark .return-item-row.selected{background:rgba(201,169,110,.16)!important;border-color:#E8CE8F!important;box-shadow:0 0 0 3px rgba(232,206,143,.18)!important}
+html.sx-dark .return-item-row.disabled{opacity:.5}
+html.sx-dark .return-qty-input{background:#170F09!important;color:#F5EBDA!important;border-color:rgba(201,169,110,.5)!important}
+html.sx-dark .return-qty-input::placeholder{color:#E8CE8F!important;opacity:.7}
+html.sx-dark .return-total-box{background:rgba(16,185,129,.12)!important;border-color:rgba(16,185,129,.45)!important;color:#F0E6D6!important}
+html.sx-dark .return-success-badge.pending{background:rgba(245,158,11,.18)!important;color:#FFD58A!important}
+html.sx-dark .return-success-badge.approved{background:rgba(16,185,129,.18)!important;color:#7FE8BC!important}
+html.sx-dark .return-refund-display{background:rgba(16,185,129,.1)!important;border-color:rgba(16,185,129,.4)!important}
+html.sx-dark .return-refund-display .refund-label{color:#F0E6D6!important}
+html.sx-dark .return-refund-display .refund-amount{color:#7FE8BC!important}
+html.sx-dark #returnsPage [style*="text-align:center"] [style*="color:var(--gray-600)"]{color:#CDBB9E!important}
+html.sx-dark .returns-empty-state,html.sx-dark .returns-empty-state p{color:#CDBB9E!important}
+html.sx-dark .returns-empty-state h3{color:#F0E6D6!important}
+
+/* ---------- محفوظ لوقت لاحق + السلة المصغرة ---------- */
+html.sx-dark .mk-later{background:#241710!important;border-color:rgba(201,169,110,.5)!important;color:#F0E6D6!important}
+html.sx-dark .mk-later .mk-it{border-bottom-color:rgba(201,169,110,.22)!important}
+html.sx-dark .mk-later .mk-it .n{color:#F0E6D6!important}
+html.sx-dark .mk-later .mk-it .p{color:#E8CE8F!important}
+html.sx-dark .mk-lnk{color:#E8CE8F!important}
+html.sx-dark .mk-drawer{background:#1D130B!important;color:#F0E6D6!important}
+html.sx-dark .mk-dh{border-bottom-color:rgba(201,169,110,.28)!important;color:#F5EBDA!important}
+html.sx-dark .mk-dh button{background:#3A2A1C!important;color:#F0E6D6!important}
+html.sx-dark .mk-df{background:#241710!important;border-top-color:rgba(201,169,110,.32)!important;color:#F0E6D6!important}
+html.sx-dark .mk-db .mk-it{border-bottom-color:rgba(201,169,110,.2)!important}
+html.sx-dark .mk-db .mk-it .n{color:#F0E6D6!important}
+html.sx-dark .mk-db .mk-it .p{color:#E8CE8F!important}
+html.sx-dark .mk-q button{background:#2E1E13!important;color:#F0E6D6!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .mk-df [style*="background:#eee"]{background:#3A2A1C!important}
+html.sx-dark .mk-df [style*="color:#2e7d32"]{color:#7FE8BC!important}
+
+/* ---------- توست ---------- */
+html.sx-dark .mk-toast{background:#2E1E13!important;color:#F5EBDA!important;border:1px solid rgba(201,169,110,.5)!important}
+html.sx-dark .pm-toast{background:#2E1E13!important;color:#F5EBDA!important;border:1px solid rgba(201,169,110,.5)!important}
+
+/* ---------- التقاط الألوان الفاتحة المكتوبة inline ---------- */
+html.sx-dark [style*="color:#888"],html.sx-dark [style*="color: #888"],
+html.sx-dark [style*="color:#777"],html.sx-dark [style*="color: #777"],
+html.sx-dark [style*="color:#999"],html.sx-dark [style*="color: #999"]{color:#CDBB9E!important}
+html.sx-dark [style*="color:var(--primary-dark)"]{color:#F0E6D6!important}
+html.sx-dark [style*="color:var(--gray-500)"]{color:#CDBB9E!important}
+html.sx-dark [style*="color:var(--gray-600)"]{color:#CDBB9E!important}
+html.sx-dark [style*="color:var(--primary-light)"]{color:#D9C7A6!important}
+html.sx-dark [style*="color:var(--primary-medium)"]{color:#D9C7A6!important}
+html.sx-dark [style*="color:var(--primary)"]{color:#E8CE8F!important}
+html.sx-dark [style*="background:#fff"],html.sx-dark [style*="background: #fff"],
+html.sx-dark [style*="background:white"],html.sx-dark [style*="background: white"],
+html.sx-dark [style*="background-color:#fff"],html.sx-dark [style*="background-color: #fff"]{background-color:#241710!important}
+html.sx-dark .cart-section{background:#1D130B!important;border:1px solid rgba(201,169,110,.3)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important}
+html.sx-dark .cart-section-title{color:#F4E3B6!important;border-bottom-color:rgba(201,169,110,.35)!important}
+html.sx-dark .deposit-notice .dn-calc{background:rgba(23,15,9,.85)!important;border-color:rgba(232,206,143,.45)!important}
+html.sx-dark .deposit-notice .dn-calc>div{color:#F0E6D6!important}
+html.sx-dark .deposit-notice .dn-calc .dn-pay{color:#FFD58A!important;border-top-color:rgba(232,206,143,.5)!important}
+html.sx-dark .deposit-notice .dn-calc .dn-rest{border-top-color:rgba(232,206,143,.5)!important;color:#F4E3B6!important}
+
+/* ==== sx-dark v7 residual fixes ==== */
+html.sx-dark .ck-it,html.sx-dark .ck-it span,html.sx-dark .ck-it small{color:#F0E6D6!important}
+html.sx-dark .ck-it b,html.sx-dark #rvItems b,html.sx-dark #rvItems .ck-it>b{color:#F4E3B6!important;-webkit-text-fill-color:#F4E3B6!important;opacity:1!important;text-shadow:none!important}
+html.sx-dark .ck-box b,html.sx-dark .ck-box strong{color:#F4E3B6!important;-webkit-text-fill-color:#F4E3B6!important;opacity:1!important}
+html.sx-dark .pm-guide{animation:none!important;opacity:1!important;filter:none!important;background:#34220F!important;border:1.5px solid rgba(232,206,143,.55)!important}
+html.sx-dark .pm-guide h5,html.sx-dark .pm-guide h5 *:not(i){color:#FFF3D6!important}
+html.sx-dark .pm-guide p,html.sx-dark .pm-guide .pm-note,html.sx-dark .pm-guide .pm-steps li,html.sx-dark .pm-guide .pm-steps li *{color:#F5EBDA!important;opacity:1!important}
+html.sx-dark .pm-guide .pm-steps li b{color:#F4E3B6!important}
+html.sx-dark .pm-guide .pm-copy{background:#1B110A!important;border:1px solid rgba(232,206,143,.45)!important;opacity:1!important}
+html.sx-dark .pm-guide .pm-copy small{color:#E3D3B5!important;opacity:1!important}
+html.sx-dark .pm-guide .pm-copy b{color:#FFE9B0!important;-webkit-text-fill-color:#FFE9B0!important;opacity:1!important}
+html.sx-dark .pm-guide .pm-copy button,html.sx-dark .pm-guide .pm-copy button *{color:#1A0F07!important}
+html.sx-dark .pm-guide .pm-nudge,html.sx-dark .pm-guide .pm-nudge *{color:#FFD58A!important}
+html.sx-dark .pm-guide.cod h5,html.sx-dark .pm-guide.cod p{color:#F5EBDA!important}
+html.sx-dark .pm-guide .pm-ico{background:#fff!important}
+html.sx-dark .pm-guide .pm-ico i{color:var(--c,#4A2C17)!important;-webkit-text-fill-color:var(--c,#4A2C17)!important;opacity:1!important}
+html.sx-dark .pm-guide .pm-ico svg,html.sx-dark .pm-guide .pm-ico svg *{opacity:1!important}
+
+/* ==== v8: تكبير صور المنتجات على الموبايل (لضعاف النظر) ==== */
+/* 1) عرض القائمة: الصورة أكبر بكثير — من 112px إلى نحو نصف عرض الكارت */
+html body.rx-list .products-grid .product-card{gap:14px!important}
+html body.rx-list .products-grid .product-img-wrap{flex:0 0 46%!important;width:46%!important;max-width:200px!important;min-width:150px!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;padding:3px!important;margin:0!important;align-self:flex-start!important;border-radius:14px}
+html body.rx-list .products-grid .product-img-wrap img{width:100%!important;height:100%!important;object-fit:contain!important}
+@media(max-width:360px){html body.rx-list .products-grid .product-img-wrap{min-width:124px!important;max-width:150px!important}}
+@media(max-width:300px){html body.rx-list .products-grid .product-img-wrap{flex:none!important;width:100%!important;max-width:100%!important}}
+/* 2) كل الكروت (شبكة وقائمة): حشوة أقل حتى تملأ الصورة مساحتها */
+html body .products-grid .product-img-wrap{padding:4px!important}
+html body .products-grid .product-img-wrap img{padding:2px!important}
+html body.rx-list .products-grid .product-img-wrap{padding:3px!important}
+/* 3) تلميح: الضغط على الصورة يفتح صورة كبيرة مع إمكانية التكبير */
+html body .products-grid .product-img-wrap::after{content:"🔍"!important;position:absolute;bottom:6px;inset-inline-start:6px;width:26px;height:26px;display:flex!important;align-items:center;justify-content:center;border-radius:50%;background:rgba(26,15,7,.55);color:#fff;font-size:13px;line-height:1;pointer-events:none;z-index:2}
+
+/* ==== v9: dark mode for filter sheet and side drawers ==== */
+html.sx-dark .fc-panel{background:#1D130B!important;color:#F0E6D6!important;border:1px solid rgba(201,169,110,.35)!important;box-shadow:0 -12px 40px rgba(0,0,0,.65)!important}
+html.sx-dark .fc-panel header{border-bottom-color:rgba(201,169,110,.25)!important;background:#1D130B!important}
+html.sx-dark .fc-panel h3{color:#F4E3B6!important}
+html.sx-dark .fc-x{background:#2E1F13!important;color:#F4E3B6!important}
+html.sx-dark .fc-body{background:#1D130B!important}
+html.sx-dark .fc-sec{border-bottom-color:rgba(201,169,110,.2)!important}
+html.sx-dark .fc-sec h4{color:#E8CE8F!important}
+html.sx-dark .fc-price input{background:#170F09!important;color:#F5EBDA!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .fc-range:before{background:#7A5A36!important}
+html.sx-dark .fc-range input::-webkit-slider-thumb{border-color:#1D130B!important}
+html.sx-dark .fc-chk,html.sx-dark .fc-switch,html.sx-dark .fc-sorts label{color:#F0E6D6!important}
+html.sx-dark .fc-chk em{color:#D9C08A!important}
+html.sx-dark .fc-chk input,html.sx-dark .fc-switch input,html.sx-dark .fc-sorts input{accent-color:#C9A96E!important;color-scheme:dark}
+html.sx-dark .fc-chips button{background:#2A1B10!important;color:#F0E6D6!important;border-color:rgba(201,169,110,.4)!important}
+html.sx-dark .fc-chips button.on{background:linear-gradient(135deg,#C9A96E,#A6864B)!important;color:#1A0F07!important;border-color:transparent!important}
+html.sx-dark .fc-panel footer{background:#1D130B!important;border-top-color:rgba(201,169,110,.25)!important}
+html.sx-dark .fc-clear{background:#2A1B10!important;color:#F4E3B6!important;border-color:rgba(201,169,110,.45)!important}
+html.sx-dark .fc-apply{color:#1A0F07!important}
+html.sx-dark .mk-mega-panel{background:#1D130B!important;color:#F0E6D6!important}
+html.sx-dark .mk-mega-panel h4{color:#F4E3B6!important}
+html.sx-dark .mk-mega-panel .row{color:#F0E6D6!important;border-bottom-color:rgba(201,169,110,.2)!important}
+html.sx-dark .mk-mega-panel .row small{color:#D9C08A!important}
+html.sx-dark .od-sheet{color:#F0E6D6!important}

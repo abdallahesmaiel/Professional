@@ -7,7 +7,7 @@ const ld = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
 module.exports = async (req, res) => {
   let html;
-  try { html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8'); }
+  try { html = fs.readFileSync(path.join(process.cwd(), 'dist', 'index.html'), 'utf8'); }
   catch (e) { res.statusCode = 500; return res.end('index.html not found'); }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');

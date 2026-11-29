@@ -1,0 +1,405 @@
+/* ============================================================
+   SX 2026 Enhancement Layer — تحسينات التصميم والميزات الجديدة
+   Appended layer: overrides only, original styles untouched.
+   ============================================================ */
+
+/* ---------- 1) خلفية أدفأ وأنعم ---------- */
+body {
+  background:
+    radial-gradient(1200px 500px at 85% -5%, rgba(201,169,110,.14), transparent 60%),
+    radial-gradient(900px 420px at 8% 12%, rgba(139,94,60,.10), transparent 55%),
+    linear-gradient(180deg, #FDF9F4 0%, #F6EEE3 35%, #EFE3D3 65%, #F6EEE3 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* ---------- 2) الهيدر: عمق ولمعان ---------- */
+.top-bar {
+  box-shadow: 0 6px 24px rgba(26,15,7,.28), inset 0 -1px 0 rgba(201,169,110,.18) !important;
+  backdrop-filter: blur(10px);
+}
+body.sx-scrolled .top-bar { box-shadow: 0 10px 30px rgba(26,15,7,.4) !important; }
+.brand-name .main { letter-spacing: .2px; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+
+/* ---------- 3) الهيرو: فخامة حقيقية ---------- */
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(700px 340px at 12% 0%, rgba(201,169,110,.30), transparent 60%),
+    radial-gradient(600px 300px at 95% 110%, rgba(224,199,138,.18), transparent 55%),
+    linear-gradient(135deg, #2A1608 0%, #4A2C17 55%, #31200F 100%) !important;
+  border: 1px solid rgba(201,169,110,.35) !important;
+  box-shadow: 0 24px 60px rgba(26,15,7,.35), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+.hero-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(201,169,110,.28) 1px, transparent 1.6px);
+  background-size: 26px 26px;
+  opacity: .25; pointer-events: none;
+}
+.hero-banner::after {
+  content: '';
+  position: absolute; inset-inline-start: -80px; top: -80px;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(224,199,138,.35), transparent 70%);
+  filter: blur(10px); pointer-events: none;
+}
+.hero-badge {
+  background: rgba(201,169,110,.16) !important;
+  border: 1px solid rgba(201,169,110,.45) !important;
+  color: var(--accent-light) !important;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+.hero-title { text-shadow: 0 3px 18px rgba(0,0,0,.35); }
+.hero-title .highlight {
+  background: linear-gradient(120deg, #E8CE8F, #C9A96E 60%, #E8CE8F);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.hero-perks li {
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(201,169,110,.28) !important;
+  backdrop-filter: blur(6px);
+}
+.hero-btn {
+  background: linear-gradient(135deg, #E8CE8F, #C9A96E 70%) !important;
+  color: #2A1608 !important;
+  box-shadow: 0 10px 26px rgba(201,169,110,.35), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  transition: transform .25s ease, box-shadow .25s ease !important;
+}
+.hero-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 34px rgba(201,169,110,.45) !important; }
+.hero-image {
+  animation: sxFloat 5s ease-in-out infinite;
+  text-shadow: 0 0 40px rgba(224,199,138,.6);
+}
+@keyframes sxFloat { 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-12px) rotate(8deg);} }
+
+/* ---------- 4) عناوين الأقسام بخط ذهبي ---------- */
+.section-title, .promo-carousel-title, .cart-section-title {
+  position: relative;
+}
+.section-title::after, .cart-section-title::after {
+  content: '';
+  display: block;
+  width: 64px; height: 4px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+/* ---------- 5) بطاقات المنتجات: بلا فراغات + حركة ---------- */
+.products-grid { align-items: start !important; }
+.product-card {
+  height: auto !important;
+  border: 1px solid rgba(74,44,23,.07) !important;
+  box-shadow: 0 2px 10px rgba(26,15,7,.05) !important;
+  transition: transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease, border-color .3s ease !important;
+}
+.product-card:hover {
+  transform: translateY(-7px) !important;
+  box-shadow: 0 18px 40px rgba(26,15,7,.16) !important;
+  border-color: rgba(201,169,110,.55) !important;
+}
+.product-img-wrap img, .product-img-wrap .product-img-placeholder {
+  transition: transform .45s cubic-bezier(.2,.7,.3,1) !important;
+}
+.product-card:hover .product-img-wrap img,
+.product-card:hover .product-img-wrap .product-img-placeholder { transform: scale(1.07); }
+.product-img-wrap { background: linear-gradient(180deg,#fff, #FBF6EE) !important; }
+.product-card .add-btn, button.add-btn {
+  background: linear-gradient(135deg, #E0C78A, #C9A96E) !important;
+  color: #2A1608 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 16px rgba(201,169,110,.30) !important;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
+}
+.product-card .add-btn:hover, button.add-btn:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 10px 22px rgba(201,169,110,.4) !important; }
+.product-card .add-btn:active { transform: scale(.97); }
+
+/* ---------- 6) أزرار الاكتشاف والفلاتر ---------- */
+.discovery-btn {
+  border: 1px solid rgba(74,44,23,.14) !important;
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgba(26,15,7,.05) !important;
+  transition: all .25s ease !important;
+}
+.discovery-btn:hover, .discovery-btn.active {
+  background: linear-gradient(135deg, #4A2C17, #6B3A2A) !important;
+  color: #F5EDE4 !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 20px rgba(74,44,23,.30) !important;
+  transform: translateY(-2px);
+}
+.filter-bar {
+  border: 1px solid rgba(74,44,23,.08) !important;
+  box-shadow: 0 4px 18px rgba(26,15,7,.06) !important;
+}
+.filter-select:focus, .filter-bar input:focus, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(201,169,110,.65) !important;
+  outline-offset: 1px;
+  border-color: var(--accent) !important;
+}
+.pretty-select-trigger:hover { border-color: var(--accent) !important; }
+
+/* ---------- 7) كاروسيل العروض ---------- */
+.promo-carousel-wrapper > * { transition: transform .35s ease, box-shadow .35s ease; }
+.promo-carousel-wrapper > *:hover { transform: translateY(-5px) scale(1.015); box-shadow: 0 18px 40px rgba(26,15,7,.18); }
+.promo-carousel-btn { box-shadow: 0 6px 18px rgba(26,15,7,.18) !important; }
+
+/* ---------- 8) شريط التنقل السفلي: كبسولة عائمة على الشاشات الكبيرة ---------- */
+@media (min-width: 900px) {
+  .bottom-nav {
+    inset-inline: 0 !important;
+    left: 50% !important; right: auto !important;
+    transform: translateX(-50%);
+    width: min(560px, 92vw) !important;
+    bottom: 16px !important;
+    border-radius: 60px !important;
+    box-shadow: 0 16px 44px rgba(26,15,7,.30), 0 0 0 1px rgba(201,169,110,.25) !important;
+    padding: 6px !important;
+  }
+  .bottom-nav .nav-item { border-radius: 40px; }
+}
+
+/* ---------- 9) سكرول بار أنيق ---------- */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: #EFE5D8; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#C9A96E,#8B5E3C); border-radius: 8px; border: 2px solid #EFE5D8; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#E0C78A,#6B3A2A); }
+
+/* ---------- 10) ميزة: شريط تقدم القراءة ---------- */
+#sxProgress {
+  position: fixed; top: 0; inset-inline-start: 0;
+  height: 3.5px; width: 0%;
+  background: linear-gradient(90deg, #8B5E3C, #E0C78A);
+  z-index: 99999; border-radius: 0 4px 4px 0;
+  box-shadow: 0 1px 6px rgba(201,169,110,.5);
+  transition: width .12s linear;
+  pointer-events: none;
+}
+
+/* ---------- 12) ميزة: أنيميشن الظهور عند التمرير ---------- */
+.sx-reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.3,1); will-change: opacity, transform; }
+.sx-reveal.sx-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sx-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .hero-image { animation: none !important; }
+}
+
+/* ---------- 13) ميزة: الوضع الليلي ---------- */
+html.sx-dark body {
+  background:
+    radial-gradient(1100px 480px at 85% -5%, rgba(201,169,110,.10), transparent 60%),
+    linear-gradient(180deg, #170F09 0%, #1D130B 40%, #160D07 100%) !important;
+  color: #F0E6D6 !important;
+}
+html.sx-dark .top-bar { background: linear-gradient(135deg, #20130A, #170D06) !important; box-shadow: 0 8px 26px rgba(0,0,0,.55), inset 0 -1px 0 rgba(201,169,110,.22) !important; }
+html.sx-dark .hero-banner { background: linear-gradient(135deg, #1D1108, #33200F 60%, #1A0F07) !important; box-shadow: 0 24px 60px rgba(0,0,0,.6) !important; }
+html.sx-dark .product-card,
+html.sx-dark .filter-bar,
+html.sx-dark .modal-card,
+html.sx-dark .contact-card,
+html.sx-dark .empty-state,
+html.sx-dark [class*="empty"],
+html.sx-dark .pretty-select-menu,
+html.sx-dark .return-request-card,
+html.sx-dark .completed-return-card {
+  background: #241710 !important;
+  border-color: rgba(201,169,110,.16) !important;
+  color: #F0E6D6 !important;
+}
+html.sx-dark .product-card { box-shadow: 0 2px 12px rgba(0,0,0,.4) !important; }
+html.sx-dark .product-card:hover { box-shadow: 0 18px 42px rgba(0,0,0,.6) !important; }
+html.sx-dark .product-img-wrap { background: #fff !important; } /* الصور تفضل بخلفية بيضاء */
+html.sx-dark .product-name, html.sx-dark .product-desc, html.sx-dark .product-info,
+html.sx-dark .section-title, html.sx-dark .cart-section-title,
+html.sx-dark h1, html.sx-dark h2, html.sx-dark h3, html.sx-dark h4,
+html.sx-dark p, html.sx-dark label, html.sx-dark .filter-label { color: #F0E6D6 !important; }
+html.sx-dark .product-meta, html.sx-dark small, html.sx-dark .sub-text { color: #C9B79C !important; }
+html.sx-dark .discovery-btn { background: #241710 !important; color: #EBDFCB !important; border-color: rgba(201,169,110,.25) !important; }
+html.sx-dark .discovery-btn:hover, html.sx-dark .discovery-btn.active { background: linear-gradient(135deg,#6B3A2A,#4A2C17) !important; color: #F5EDE4 !important; }
+html.sx-dark input, html.sx-dark select, html.sx-dark textarea,
+html.sx-dark .filter-select, html.sx-dark .pretty-select-trigger {
+  background: #1B110A !important; color: #F0E6D6 !important;
+  border-color: rgba(201,169,110,.28) !important;
+}
+html.sx-dark input::placeholder, html.sx-dark textarea::placeholder { color: #9B8667 !important; }
+html.sx-dark .bottom-nav { background: rgba(30,19,11,.96) !important; box-shadow: 0 -8px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(201,169,110,.18) !important; }
+html.sx-dark .bottom-nav .nav-item { color: #C9B79C !important; }
+html.sx-dark .bottom-nav .nav-item.active { color: #E8CE8F !important; }
+html.sx-dark .side-menu { background: #1D130B !important; color: #F0E6D6 !important; }
+html.sx-dark .side-menu .menu-item { color: #EBDFCB !important; }
+html.sx-dark ::-webkit-scrollbar-track { background: #170F09; }
+html.sx-dark ::-webkit-scrollbar-thumb { border-color: #170F09; }
+
+/* ---------- 14) إصلاح: زر إعادة الضبط كان النص يتجاوز حدوده ---------- */
+body .filter-bar #resetFilters,
+body .filter-bar #searchPageResetFilters {
+  width: auto !important;
+  min-width: 44px;
+  height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+body .filter-bar #resetFilters::after,
+body .filter-bar #searchPageResetFilters::after { position: static !important; }
+
+/* ---------- 15) الوضع الليلي: البطاقات الأفقية وباقي الأسطح ---------- */
+html.sx-dark .mk-card,
+html.sx-dark .recent-card,
+html.sx-dark .cx-card,
+html.sx-dark .sim-card,
+html.sx-dark .sk-card,
+html.sx-dark .flash-sale-section,
+html.sx-dark .search-suggestions,
+html.sx-dark .search-suggestion-item,
+html.sx-dark .legal-page,
+html.sx-dark .store-bottom-panel,
+html.sx-dark .auth-modal-card,
+html.sx-dark .compare-modal-wrap,
+html.sx-dark .barcode-reader-card,
+html.sx-dark .wallet-info-box,
+html.sx-dark .review-summary,
+html.sx-dark .notification-center,
+html.sx-dark table {
+  background: #241710 !important;
+  border-color: rgba(201,169,110,.16) !important;
+  color: #F0E6D6 !important;
+}
+html.sx-dark .mk-card *, html.sx-dark .recent-card *, html.sx-dark .cx-card *,
+html.sx-dark .sim-card *, html.sx-dark .flash-sale-section * { color: #F0E6D6 !important; }
+html.sx-dark .mk-card img, html.sx-dark .recent-card img, html.sx-dark .cx-card img, html.sx-dark .sim-card img { background: #fff; }
+html.sx-dark .pretty-select-option { color: #F0E6D6 !important; }
+html.sx-dark .pretty-select-option:hover, html.sx-dark .pretty-select-option.active { background: rgba(201,169,110,.14) !important; }
+html.sx-dark .results-count { background: #1B110A !important; color: #E8CE8F !important; border-color: rgba(201,169,110,.4) !important; }
+html.sx-dark .price-range-input, html.sx-dark .filter-apply-btn { color: #2A1608; }
+html.sx-dark td, html.sx-dark th { border-color: rgba(201,169,110,.2) !important; color: #F0E6D6 !important; }
+html.sx-dark th { background: #1B110A !important; }
+
+/* ---------- 16) إصلاح v2: تغطية ألوان الوضع الليلي ---------- */
+html.sx-dark .search-wrapper { background: rgba(27,17,10,.92) !important; border-color: rgba(201,169,110,.3) !important; box-shadow: 0 2px 10px rgba(0,0,0,.4) !important; }
+html.sx-dark .search-wrapper .search-input { color: #F0E6D6 !important; background: transparent !important; }
+html.sx-dark .search-wrapper .search-input::placeholder { color: #9B8667 !important; }
+html.sx-dark body .discovery-btn { background: #241710 !important; color: #EBDFCB !important; border-color: rgba(201,169,110,.25) !important; }
+html.sx-dark body .discovery-btn:hover, html.sx-dark body .discovery-btn.active { background: linear-gradient(135deg,#6B3A2A,#4A2C17) !important; color: #F5EDE4 !important; border-color: transparent !important; }
+html.sx-dark .mk-chips button { background: #241710 !important; color: #EBDFCB !important; border-color: rgba(201,169,110,.3) !important; }
+html.sx-dark .mk-chips button.active, html.sx-dark .mk-chips button:hover { background: linear-gradient(135deg,#6B3A2A,#4A2C17) !important; color: #F5EDE4 !important; border-color: transparent !important; }
+html.sx-dark .fc-open { background: #241710 !important; color: #E8CE8F !important; border-color: rgba(201,169,110,.35) !important; }
+html.sx-dark .fc-open.on { background: linear-gradient(135deg,#6B3A2A,#4A2C17) !important; color: #F5EDE4 !important; border-color: transparent !important; }
+html.sx-dark .filter-group, html.sx-dark .filter-bar .filter-group { background: #1B110A !important; border-color: rgba(201,169,110,.18) !important; }
+html.sx-dark #mkSkel .sk-row, html.sx-dark #mkSkel i { background: linear-gradient(90deg,#2A1B10 25%,#382512 50%,#2A1B10 75%) !important; background-size: 200% 100% !important; }
+html.sx-dark .sk-img, html.sx-dark .sk-line, html.sx-dark body .sk-img, html.sx-dark body .sk-line { background: linear-gradient(100deg,#2A1B10 30%,#3A2613 50%,#2A1B10 70%) !important; background-size: 200% 100% !important; }
+html.sx-dark #sxPtr { background: #241710 !important; color: #E8CE8F !important; border: 1px solid rgba(201,169,110,.4) !important; box-shadow: 0 6px 18px rgba(0,0,0,.5) !important; }
+html.sx-dark .search-results-heading { background: #241710 !important; border-color: rgba(201,169,110,.2) !important; }
+html.sx-dark .search-results-heading > div { color: #F0E6D6 !important; }
+html.sx-dark .search-results-heading button { background: rgba(201,169,110,.14) !important; color: #E8CE8F !important; }
+
+
+/* ---------- 16) الوضع الداكن v3: أقسام الرئيسية (الأعلى تقييماً / وصل حديثاً / ينفد قريباً ...) ---------- */
+html.sx-dark .mk-sec { background: linear-gradient(180deg,#241710,#1B110A) !important; border: 1px solid rgba(201,169,110,.22) !important; box-shadow: 0 10px 30px rgba(0,0,0,.45) !important; }
+html.sx-dark .mk-sec-h h3 { color: #E8CE8F !important; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+html.sx-dark .mk-sec-h button { color: #E8CE8F !important; }
+html.sx-dark .mk-sec-h [data-clear-recent] { color: #C9B79C !important; }
+html.sx-dark .mk-sec-h .cd { background: #e11d48 !important; color: #fff !important; }
+html.sx-dark .mk-card { background: #2B1C12 !important; border: 1px solid rgba(201,169,110,.22) !important; border-radius: 16px !important; padding: 8px 8px 10px !important; box-shadow: 0 4px 14px rgba(0,0,0,.4) !important; transition: transform .2s, border-color .2s !important; }
+html.sx-dark .mk-card:hover { transform: translateY(-3px); border-color: rgba(232,206,143,.55) !important; }
+html.sx-dark .mk-card .im { background: #fff !important; border-radius: 12px !important; }
+html.sx-dark .mk-card .nm { color: #F5EDE4 !important; }
+html.sx-dark .mk-card .pr { color: #E8CE8F !important; }
+html.sx-dark .mk-card .pr.d { color: #FF8FA3 !important; }
+html.sx-dark .mk-card .pr s { color: #B9A88C !important; }
+html.sx-dark .mk-card .st { color: #F2C94C !important; }
+html.sx-dark .mk-card .st small { color: #C9B79C !important; }
+html.sx-dark .mk-card .sl { color: #D9C7A6 !important; }
+html.sx-dark .mk-card .sold { background: #3A2615 !important; }
+html.sx-dark .mk-card .add { background: linear-gradient(135deg,#C9A96E,#A6864B) !important; color: #1A0F07 !important; }
+html.sx-dark .mk-card .mk-pct { color: #fff !important; }
+html.sx-dark .mk-card .im i { color: #A6864B !important; }
+html.sx-dark .mk-tile { color: #F0E6D6 !important; }
+html.sx-dark .mk-row { scrollbar-color: #6B4A2A #1B110A; }
+
+/* ---------- 17) الوضع الداكن v3: مراجعة التباين لكل المكونات ---------- */
+html.sx-dark .product-card .product-name { color: #F5EDE4 !important; }
+html.sx-dark .product-card .price, html.sx-dark .product-card .discounted-price, html.sx-dark .product-card .current-price { color: #E8CE8F !important; }
+html.sx-dark .product-card .original-price, html.sx-dark .product-card s { color: #B9A88C !important; }
+html.sx-dark .product-rating, html.sx-dark .product-rating * { color: #D9C7A6 !important; }
+html.sx-dark .product-rating .fa-star, html.sx-dark .product-rating .fas { color: #F2C94C !important; }
+html.sx-dark .stock-badge.stock-available { color: #5FE3A8 !important; background: rgba(16,185,129,.14) !important; }
+html.sx-dark .stock-badge.stock-low { color: #FFC857 !important; background: rgba(245,158,11,.14) !important; }
+html.sx-dark .stock-badge.stock-out { color: #FF9AA9 !important; background: rgba(225,29,72,.16) !important; }
+html.sx-dark .discount-label { background: rgba(16,185,129,.16) !important; color: #5FE3A8 !important; }
+html.sx-dark .price-separator { color: #C9B79C !important; }
+html.sx-dark .filter-apply-btn { color: #1A0F07 !important; background: linear-gradient(135deg,#E8CE8F,#C9A96E) !important; font-weight: 800; }
+html.sx-dark .loading-spinner { color: #E8CE8F !important; }
+html.sx-dark #searchPageTitle, html.sx-dark .page-title, html.sx-dark .search-results-title { color: #F0E6D6 !important; }
+html.sx-dark .search-page-header, html.sx-dark #searchPage .page-header { background: transparent !important; }
+html.sx-dark .icon-big, html.sx-dark .flash-sale-section .icon-big { color: #E8CE8F !important; }
+html.sx-dark .flash-sale-header *, html.sx-dark .flash-sale-title, html.sx-dark .flash-sale-title * { color: #F5EDE4 !important; }
+html.sx-dark .flash-sale-section { background: linear-gradient(135deg,#2A1A0E,#1B110A) !important; border: 1px solid rgba(201,169,110,.25) !important; }
+html.sx-dark .gray-text, html.sx-dark .text-muted, html.sx-dark .muted { color: #C9B79C !important; }
+html.sx-dark [style*="color:#6b7280"], html.sx-dark [style*="color: #6b7280"], html.sx-dark [style*="color:#9ca3af"], html.sx-dark [style*="color:#4b5563"], html.sx-dark [style*="color:#374151"], html.sx-dark [style*="color:#1A0F07"], html.sx-dark [style*="color:#4A2C17"] { color: #D9C7A6 !important; }
+
+/* ---------- 18) الوضع الداكن v3: شريط العروض وصفحة البحث ---------- */
+html.sx-dark .promo-carousel-title { color: #F5EDE4 !important; }
+html.sx-dark .promo-carousel-title .sub-text { color: #D9C7A6 !important; }
+html.sx-dark .promo-carousel-title .icon-big { color: #E8CE8F !important; filter: none !important; }
+html.sx-dark .search-page-top, html.sx-dark .search-page-title { background: linear-gradient(135deg,#2A1A0E,#1B110A) !important; border: 1px solid rgba(201,169,110,.22) !important; box-shadow: 0 8px 24px rgba(0,0,0,.4) !important; }
+html.sx-dark .search-page-top .search-page-title { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+html.sx-dark .search-page-title h2, html.sx-dark #searchPageTitle { color: #F5EDE4 !important; }
+html.sx-dark #searchPageSubtitle { color: #D9C7A6 !important; }
+html.sx-dark .search-page-title i { color: #E8CE8F !important; background: rgba(201,169,110,.15) !important; }
+html.sx-dark .search-page-results-head, html.sx-dark .search-page-results-head * { color: #E8CE8F !important; background: transparent !important; }
+html.sx-dark #searchPageResultHint { color: #C9B79C !important; }
+html.sx-dark .add-btn:disabled { background: #3A2A1C !important; color: #B9A88C !important; }
+html.sx-dark .add-btn:not(:disabled) { background: linear-gradient(135deg,#E8CE8F,#C9A96E) !important; color: #1A0F07 !important; }
+
+/* ---------- 19) الوضع الداكن v3: صفحة من نحن ---------- */
+html.sx-dark .about-content, html.sx-dark .about-content > div, html.sx-dark .about-container, html.sx-dark #aboutPage .about-card { background: linear-gradient(180deg,#241710,#1B110A) !important; color: #F0E6D6 !important; border-color: rgba(201,169,110,.22) !important; }
+html.sx-dark .about-content *, html.sx-dark #aboutPage p, html.sx-dark #aboutPage li { color: #F0E6D6 !important; }
+html.sx-dark .about-content h1, html.sx-dark .about-content h2, html.sx-dark .about-content h3 { color: #E8CE8F !important; }
+
+/* ---------- 20) v4: الوضع الداكن — وضوح الأسعار + ترتيب القلب والمقارنة في عرض القائمة ---------- */
+/* السعر: كان -webkit-text-fill-color غامق بيغلب لون الخط فيبان غامق على غامق */
+html.sx-dark body .price,
+html.sx-dark body .discounted-price,
+html.sx-dark body .price-container .discounted-price,
+html.sx-dark body .product-card .price,
+html.sx-dark body .product-card .discounted-price,
+html.sx-dark body .product-card .price-container .discounted-price { color: #F4DC9E !important; -webkit-text-fill-color: #F4DC9E !important; background: none !important; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+html.sx-dark body .price small, html.sx-dark body .discounted-price small { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html.sx-dark body .price-container .original-price,
+html.sx-dark body .product-card .original-price { color: #B9A88C !important; -webkit-text-fill-color: #B9A88C !important; }
+html.sx-dark body .price-container .discount-label { color: #5FE3A8 !important; -webkit-text-fill-color: #5FE3A8 !important; }
+/* القلب والمقارنة بألوان الوضع الداكن */
+html.sx-dark body .wishlist-btn { background: #2A1B10 !important; color: #E8CE8F !important; border: 1px solid rgba(201,169,110,.45) !important; }
+html.sx-dark body .wishlist-btn.active { background: rgba(225,29,72,.2) !important; color: #FF8FA3 !important; border-color: rgba(255,143,163,.5) !important; }
+html.sx-dark body .product-card .compare-btn-mini { background: #2A1B10 !important; color: #E8CE8F !important; border: 1px solid rgba(201,169,110,.45) !important; }
+html.sx-dark body .product-card .compare-btn-mini:active { background: #3A2615 !important; }
+html.sx-dark body .product-card .compare-btn-mini.active,
+html.sx-dark body .product-card .compare-btn-mini.selected,
+html.sx-dark body .product-card .compare-btn-mini.on { background: linear-gradient(135deg,#E8CE8F,#C9A96E) !important; color: #1A0F07 !important; border-color: #E8CE8F !important; }
+html.sx-dark body .product-card .product-info:after { color: #BBA98C !important; border-top-color: rgba(201,169,110,.28) !important; }
+html.sx-dark body .product-rating .stars { color: #F2C94C !important; }
+html.sx-dark body .category-badge { background: rgba(27,17,10,.88) !important; color: #E8CE8F !important; }
+/* عنوان الصفحات والإجمالي المتدرج كان بنّي غامق في الداكن */
+html.sx-dark body #cartPage .page-title,
+html.sx-dark body .cx-sum .r.t span:last-child,
+html.sx-dark body .modal-card h3 { background: linear-gradient(90deg,#F4E3B6,#C9A96E,#F4E3B6) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; }
+
+/* عرض القائمة (الفاتح والداكن): القلب والمقارنة دايرتين بنفس الحجم تحت بعض في ركن الكارت */
+html body.rx-list .products-grid .product-card .wishlist-btn { top: 12px !important; left: 12px !important; right: auto !important; width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; }
+html body.rx-list .products-grid .product-card .product-meta { position: static !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; min-height: 34px !important; margin-top: 10px !important; }
+html body.rx-list .products-grid .product-card .product-meta .product-rating { flex: 1 1 auto !important; min-width: 0 !important; }
+html body.rx-list .products-grid .product-card .compare-btn-mini { position: static !important; inset: auto !important; flex: 0 0 34px !important; width: 34px !important; height: 34px !important; min-width: 34px !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; order: 2; }
+html body.rx-list .products-grid .product-card .compare-btn-mini span { display: none !important; }
+html body.rx-list .products-grid .product-card .compare-btn-mini i { font-size: 13px !important; margin: 0 !important; }
+html body.rx-list .products-grid .product-card .product-name { padding: 0 0 0 46px !important; }
+html body.rx-list .products-grid .product-card .price-container { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 2px 8px !important; }
