@@ -4471,9 +4471,61 @@ async function shareCurrentProduct() {
 $('#detailCloseTopBtn')?.addEventListener('click', () => closeProductDetail());
 $('#detailShareBtn')?.addEventListener('click', shareCurrentProduct);
 
+// ===== استعادة مكان العميل بعد تحديث الصفحة (نفس الصفحة / نفس المنتج / نفس مكان التمرير) =====
+// sessionStorage: خاص بنفس التاب فقط. فتح رابط جديد أو تاب جديد يبدأ من الرئيسية كالمعتاد.
+const RESUME_KEY = 'store_resume_v1';
+function saveResumeState() {
+  try {
+    const modal = document.getElementById('productDetailModal');
+    const open = !!(modal && modal.classList.contains('show') && currentDetailProduct);
+    const page = getActiveStorePage();
+    let prev = null;
+    try { prev = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); } catch (_) {}
+    // أثناء فتح المنتج التمرير للصفحة اللي وراه مقفول: نحافظ على آخر موضع محفوظ للصفحة
+    const scrollY = open ? ((prev && prev.page === page) ? prev.scrollY : 0) : Math.round(window.scrollY || 0);
+    sessionStorage.setItem(RESUME_KEY, JSON.stringify({ page, productId: open ? String(currentDetailProduct.id) : null, scrollY, t: Date.now() }));
+  } catch (_) {}
+}
+(function setupResumeState() {
+  let tmr = null;
+  const later = (ms) => { clearTimeout(tmr); tmr = setTimeout(saveResumeState, ms); };
+  window.addEventListener('scroll', () => later(250), { passive: true });
+  document.addEventListener('click', () => later(500), true);
+  window.addEventListener('popstate', () => later(150));
+  window.addEventListener('pagehide', saveResumeState);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveResumeState(); });
+})();
+function restoreResumeOnLoad() {
+  try {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'reload') return;
+    const st = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null');
+    if (!st || Date.now() - (st.t || 0) > 6 * 3600 * 1000) return;
+    const page = st.page && st.page !== 'search' ? st.page : 'home';
+    if (page !== 'home' && document.getElementById(page + 'Page')) switchPage(page);
+    const pid = st.productId && allProducts.find(x => String(x.id) === String(st.productId));
+    if (pid) setTimeout(() => openProductDetail(pid.id), 150);
+    const y = Number(st.scrollY) || 0;
+    if (y > 0 && !pid) {
+      // الصفحة بتكبر وهي بتتحمّل (صور وأقسام): نثبّت الموضع لحد ما التحميل يهدى، ونوقف فوراً لو العميل لمس الشاشة
+      let tries = 0, stop = false;
+      const root = document.documentElement;
+      root.style.overflowAnchor = 'none';
+      const end = () => { stop = true; root.style.overflowAnchor = ''; ['touchstart', 'wheel', 'keydown'].forEach(ev => window.removeEventListener(ev, end)); };
+      ['touchstart', 'wheel', 'keydown'].forEach(ev => window.addEventListener(ev, end, { passive: true }));
+      const go = () => {
+        if (stop) return;
+        if (Math.abs((window.scrollY || 0) - y) > 4) window.scrollTo(0, y);
+        if (++tries < 16) setTimeout(go, 250); else end();
+      };
+      setTimeout(go, 100);
+    }
+  } catch (e) { console.warn('resume', e); }
+}
+
 function handleProductUrlOnLoad() {
   const productId = new URLSearchParams(window.location.search).get('product');
-  if (!productId) return;
+  if (!productId) { restoreResumeOnLoad(); return; }
   const product = allProducts.find(x => String(x.id) === String(productId));
   if (!product) return;
   setTimeout(() => openProductDetail(product.id), 0);
