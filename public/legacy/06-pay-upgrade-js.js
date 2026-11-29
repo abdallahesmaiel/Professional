@@ -47,13 +47,13 @@
     if(k==='cod'){
       var dep=$('#depositNotice'), depOn=dep&&dep.style.display!=='none';
       g.className='pm-guide cod';
-      g.innerHTML='<h5>💵 الدفع عند الاستلام</h5><p>جهّز المبلغ نقداً وادفعه للمندوب بعد فحص الطلب.'+(cf>0?' تُضاف رسوم خدمة <b>'+money(cf)+' ج</b> — وفّرها بالدفع الإلكتروني.':'')+'</p>'
-        +(depOn?'<div class="pm-nudge">💡 طلبك خارج أدفو يتطلب تحويل <b>إثبات جدية بقيمة الشحن</b> مقدماً (يُخصم من فاتورتك). لو دفعت <b>كامل المبلغ بمحفظة</b> مش هتحتاج إيداع منفصل.</div>':'');
+      g.innerHTML='<h5><i class="fa-solid fa-hand-holding-dollar ico-inline" aria-hidden="true"></i> الدفع عند الاستلام</h5><p>جهّز المبلغ نقداً وادفعه للمندوب بعد فحص الطلب.'+(cf>0?' تُضاف رسوم خدمة <b>'+money(cf)+' ج</b> — وفّرها بالدفع الإلكتروني.':'')+'</p>'
+        +(depOn?'<div class="pm-nudge"><i class="fa-solid fa-lightbulb ico-inline" aria-hidden="true"></i> طلبك خارج أدفو يتطلب تحويل <b>إثبات جدية بقيمة الشحن</b> مقدماً (يُخصم من فاتورتك). لو دفعت <b>كامل المبلغ بمحفظة</b> مش هتحتاج إيداع منفصل.</div>':'');
       return;
     }
     var m=p.methods[k]||{name:k};
     g.className='pm-guide';
-    g.innerHTML='<div class="pm-head">'+logoMark(k)+'<h5>طريقة الدفع عبر '+esc(m.name)+'</h5></div>'+payBody(k,amt,false)+'<p class="pm-note">⚠️ يتم تأكيد طلبك فور وصول الإيصال.</p>';
+    g.innerHTML='<div class="pm-head">'+logoMark(k)+'<h5>طريقة الدفع عبر '+esc(m.name)+'</h5></div>'+payBody(k,amt,false)+'<p class="pm-note"><i class="fa-solid fa-triangle-exclamation ico-inline" aria-hidden="true"></i> يتم تأكيد طلبك فور وصول الإيصال.</p>';
   }
 
   document.addEventListener('click',function(e){
@@ -82,7 +82,7 @@
     if(rv.querySelector('.rv-pay-note')) return;
     var k=selKey(), amt=totalNum(), d=document.createElement('div'); d.className='rv-pay-note';
     var dn=$('#depositNotice'), dp=$('#dnPay'), dr=$('#dnRest'); var depOn=k==='cod'&&dn&&dn.style.display!=='none'&&dp;
-    d.innerHTML=depOn?'🛡️ حوّل الآن <b>'+esc(dp.textContent)+'</b> إثبات جدية (يُخصم من الفاتورة)، والباقي <b>'+esc(dr?dr.textContent:'')+'</b> عند الاستلام.<br>⚠️ المبلغ المحوَّل لا يُسترد إذا رفضت الاستلام.':(k==='cod'?'💵 ستدفع <b>'+money(amt)+' ج</b> نقداً عند الاستلام.':'📲 بعد الإرسال ستظهر لك بيانات الدفع — حوّل <b>'+money(amt)+' ج</b> وأرسل الإيصال على واتساب.');
+    d.innerHTML=depOn?'🛡️ حوّل الآن <b>'+esc(dp.textContent)+'</b> إثبات جدية (يُخصم من الفاتورة)، والباقي <b>'+esc(dr?dr.textContent:'')+'</b> عند الاستلام.<br><i class="fa-solid fa-triangle-exclamation ico-inline" aria-hidden="true"></i> المبلغ المحوَّل لا يُسترد إذا رفضت الاستلام.':(k==='cod'?'<i class="fa-solid fa-hand-holding-dollar ico-inline" aria-hidden="true"></i> ستدفع <b>'+money(amt)+' ج</b> نقداً عند الاستلام.':'📲 بعد الإرسال ستظهر لك بيانات الدفع — حوّل <b>'+money(amt)+' ج</b> وأرسل الإيصال على واتساب.');
     rv.appendChild(d);
   }).observe(rv,{childList:true});
 
@@ -132,7 +132,7 @@
     var old=$('.od-ov'); if(old) old.remove();
     var k=o.paymentMethod||'cod', p=P(), m=p.methods[k]||{name:'الدفع عند الاستلام'};
     var ref=String(o.orderId||'').slice(-8), total=Number(o.total)||0;
-    if(!opts.reopen&&k!=='cod'){try{localStorage.setItem('pm_last',k)}catch(e){}}
+    if(!opts.reopen){try{localStorage.setItem('pm_last',k)}catch(e){}}
     var body='', wa='', needPay=false, payAmt=0, payName=m.name;
     if(k!=='cod'){
       needPay=true; payAmt=total;
@@ -141,10 +141,10 @@
       needPay=true; payAmt=Number(o.depositAmount)||0; payName='إثبات جدية';
       var w=p.wallets||{}, rows='';
       ['vodafone','etisalat','orange','we','instapay','bank'].forEach(function(x){ if(w[x]) rows+='<div class="pm-copy">'+logoMark(x)+'<div><small>'+esc((p.methods[x]||{}).name||x)+'</small><b>'+esc(w[x])+'</b></div><button type="button" data-copy="'+esc(w[x])+'"><i class="fa-solid fa-copy"></i> نسخ</button></div>'; });
-      body='<div class="od-pay"><h5 style="margin:0 0 8px;font-weight:900;font-size:14.5px;color:var(--primary-dark)">🛡️ إثبات الجدية مطلوب'+(Number(o.deliveryFee)===0?' (الشحن مجاني)':'')+'</h5><p class="pm-note" style="margin:0 0 10px">حوّل <b>'+money(payAmt)+' ج</b> (قيمة الشحن) على أحد الأرقام، وأرسل لقطة الشاشة على واتساب. سيُخصم المبلغ من فاتورتك والباقي <b>'+money(Math.max(0,total-payAmt))+' ج</b> عند الاستلام.<br>⚠️ لا يُسترد المبلغ إذا رفضت استلام الطلب.</p>'
+      body='<div class="od-pay"><h5 style="margin:0 0 8px;font-weight:900;font-size:14.5px;color:var(--primary-dark)">🛡️ إثبات الجدية مطلوب'+(Number(o.deliveryFee)===0?' (الشحن مجاني)':'')+'</h5><p class="pm-note" style="margin:0 0 10px">حوّل <b>'+money(payAmt)+' ج</b> (قيمة الشحن) على أحد الأرقام، وأرسل لقطة الشاشة على واتساب. سيُخصم المبلغ من فاتورتك والباقي <b>'+money(Math.max(0,total-payAmt))+' ج</b> عند الاستلام.<br><i class="fa-solid fa-triangle-exclamation ico-inline" aria-hidden="true"></i> لا يُسترد المبلغ إذا رفضت استلام الطلب.</p>'
         +'<div class="pm-copy"><div><small>المبلغ المطلوب الآن</small><b class="amt">'+money(payAmt)+' ج</b></div><button type="button" data-copy="'+money(payAmt)+'"><i class="fa-solid fa-copy"></i> نسخ</button></div>'+rows+'@@AFTER@@</div>';
     } else {
-      body='<div class="od-pay"><h5 style="margin:0 0 6px;font-weight:900;font-size:14.5px;color:var(--primary-dark)">💵 الدفع عند الاستلام</h5><p class="pm-note" style="margin:0">سنتواصل معك لتأكيد الطلب. جهّز <b>'+money(total)+' ج</b> نقداً وافحص الطلب قبل الدفع.</p></div>';
+      body='<div class="od-pay"><h5 style="margin:0 0 6px;font-weight:900;font-size:14.5px;color:var(--primary-dark)"><i class="fa-solid fa-hand-holding-dollar ico-inline" aria-hidden="true"></i> الدفع عند الاستلام</h5><p class="pm-note" style="margin:0">سنتواصل معك لتأكيد الطلب. جهّز <b>'+money(total)+' ج</b> نقداً وافحص الطلب قبل الدفع.</p></div>';
     }
     var after='';
     if(needPay){

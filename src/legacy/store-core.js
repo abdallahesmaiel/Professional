@@ -1592,11 +1592,28 @@ async function loadSettingCached(path, ttlMs, cb) {
 }
 
 // ===== Wallets =====
+let walletsLoaded = false;
+function applyPaymentAvailability() {
+  const g = document.getElementById('paymentMethodsGrid');
+  if (!g) return;
+  g.querySelectorAll('.payment-method-option').forEach(o => {
+    const k = o.getAttribute('data-payment');
+    const ok = k === 'cod' || (walletsLoaded && !!walletNumbers[k]);
+    if (ok) o.style.removeProperty('display'); else o.style.setProperty('display', 'none', 'important');
+    o.dataset.pmOff = ok ? '' : '1';
+  });
+  const sel = g.querySelector('.payment-method-option.selected');
+  if (!sel || sel.dataset.pmOff === '1') { try { resetPaymentSelection(); } catch (_) {} }
+}
 function loadWalletNumbers() {
   if (!database) return;
   try {
     loadSettingCached('settings/wallets', 10 * 60 * 1000, v => {
-      if (v) { Object.assign(walletNumbers, v); const u = document.getElementById('dnNumbers'); if (u) { delete u.dataset.ready; } }
+      // الأرقام من Firebase فقط: أي طريقة بدون رقم تختفي من خطوة الدفع (لا نستخدم أرقام افتراضية)
+      Object.keys(PAYMENT_METHODS).forEach(k => { if (k !== 'cod') walletNumbers[k] = String((v && v[k]) || '').trim(); });
+      walletsLoaded = true;
+      const u = document.getElementById('dnNumbers'); if (u) { delete u.dataset.ready; }
+      applyPaymentAvailability();
       updateWalletInfoBox();
     });
   } catch (e) {}
@@ -1622,6 +1639,7 @@ function setupPaymentMethods() {
         .catch(() => NotificationSystem.info('انسخ يدوياً'));
     }
   });
+  applyPaymentAvailability();
   updateWalletInfoBox();
   updateTotalSummary();
 }

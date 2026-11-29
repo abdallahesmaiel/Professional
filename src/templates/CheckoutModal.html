@@ -4,14 +4,14 @@
       <div class="ck-top"><button type="button" class="ck-x" id="ckClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button><h3 id="ckTitle">بيانات التوصيل</h3><span style="width:38px"></span></div>
       <div class="ck-steps"><div class="s on"><i>1</i> بياناتك</div><span class="l"></span><div class="s"><i>2</i> الدفع</div><span class="l"></span><div class="s"><i>3</i> الإرسال</div></div>
       <div class="ck-body">
-        <div class="ck-pane on" data-pane="1"><h4>📦 بيانات التوصيل</h4><div class="sub">أخبرنا أين نوصّل طلبك</div>
+        <div class="ck-pane on" data-pane="1"><h4><i class="fa-solid fa-box ico-inline" aria-hidden="true"></i> بيانات التوصيل</h4><div class="sub">أخبرنا أين نوصّل طلبك</div>
       <div id="checkoutSavedNote" class="checkout-saved-note" style="display:none;">
-        <span>💾 سنستخدم بياناتك المحفوظة لتسريع الطلب القادم.</span>
+        <span><i class="fa-solid fa-floppy-disk ico-inline" aria-hidden="true"></i> سنستخدم بياناتك المحفوظة لتسريع الطلب القادم.</span>
         <button type="button" id="clearSavedCheckout">مسح</button>
       </div>
-      <div class="form-group"><label>👤 اسم المستلم</label><input type="text" id="custName" placeholder="الاسم الكامل" required autocomplete="name"></div>
+      <div class="form-group"><label><i class="fa-solid fa-user ico-inline" aria-hidden="true"></i> اسم المستلم</label><input type="text" id="custName" placeholder="الاسم الكامل" required autocomplete="name"></div>
       <div class="form-group zone-group">
-        <label for="custZone">🚚 منطقة التوصيل</label>
+        <label for="custZone"><i class="fa-solid fa-truck-fast ico-inline" aria-hidden="true"></i> منطقة التوصيل</label>
         <div class="zone-select-wrap">
           <select id="custZone" required>
             <option value="" disabled selected>اختر المحافظة أو المنطقة…</option>
@@ -52,13 +52,13 @@
         </div>
         <div class="zone-price" id="zonePrice"><i class="fa-solid fa-truck-fast"></i><span>اختر المنطقة لتظهر لك رسوم التوصيل</span></div>
       </div>
-      <div class="form-group"><label>📍 العنوان بالتفصيل</label><textarea id="custAddress" placeholder="المدينة / القرية - الشارع - رقم العمارة - رقم الشقة" required autocomplete="street-address"></textarea></div>
-      <div class="form-group"><label>📞 رقم الهاتف</label><input type="tel" id="custPhone" placeholder="01xxxxxxxxx" required dir="ltr" autocomplete="tel"></div>
+      <div class="form-group"><label><i class="fa-solid fa-location-dot ico-inline" aria-hidden="true"></i> العنوان بالتفصيل</label><textarea id="custAddress" placeholder="المدينة / القرية - الشارع - رقم العمارة - رقم الشقة" required autocomplete="street-address"></textarea></div>
+      <div class="form-group"><label><i class="fa-solid fa-phone ico-inline" aria-hidden="true"></i> رقم الهاتف</label><input type="tel" id="custPhone" placeholder="01xxxxxxxxx" required dir="ltr" autocomplete="tel"></div>
         </div>
-        <div class="ck-pane" data-pane="2"><h4>💳 اختر طريقة الدفع</h4><div class="sub">اختر الأنسب لك — يمكنك تغييرها قبل الإرسال</div>
+        <div class="ck-pane" data-pane="2"><h4><i class="fa-solid fa-credit-card ico-inline" aria-hidden="true"></i> اختر طريقة الدفع</h4><div class="sub">اختر الأنسب لك — يمكنك تغييرها قبل الإرسال</div>
       <div class="pay-due"><div><small>المبلغ المستحق</small><b id="payDueAmt">0 ج</b></div><span class="pay-secure"><i class="fa-solid fa-lock"></i> دفع آمن</span></div>
       <details class="pm-coupon" id="pmCoupon"><summary><i class="fa-solid fa-ticket"></i> عندك كود خصم؟ <em>اضغط لإدخاله</em></summary><div class="form-group">
-        <label>🎫 كود الخصم</label>
+        <label><i class="fa-solid fa-ticket ico-inline" aria-hidden="true"></i> كود الخصم</label>
         <div class="coupon-section">
           <input type="text" id="couponInput" placeholder="أدخل كود الخصم" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button type="button" class="apply-coupon-btn" id="applyCouponBtn">تطبيق</button>
@@ -73,7 +73,7 @@
           <div class="wallet-label" id="walletLabel"></div>
           <div class="wallet-number" id="walletNumber"></div>
           <button type="button" class="wallet-copy-btn" id="copyWalletBtn"><i class="fa-solid fa-copy"></i> نسخ الرقم</button>
-          <p class="payment-note">⚠️ يرجى إرسال إيصال التحويل عبر واتساب بعد الدفع</p>
+          <p class="payment-note"><i class="fa-solid fa-triangle-exclamation ico-inline" aria-hidden="true"></i> يرجى إرسال إيصال التحويل عبر واتساب بعد الدفع</p>
         </div>
         <div class="deposit-notice" id="depositNotice" style="display:none;">
           <div class="dn-head"><i class="fa-solid fa-shield-halved"></i><span>إثبات الجدية — مطلوب لطلبات الشحن</span></div>
@@ -86,21 +86,21 @@
           <div class="dn-numbers-title">حوّل على أحد الأرقام التالية:</div>
           <ul class="dn-numbers" id="dnNumbers"></ul>
           <a class="dn-wa" id="dnWhatsapp" href="#" target="_blank" rel="noopener noreferrer" style="display:none;"><i class="fa-brands fa-whatsapp"></i> إرسال لقطة شاشة التحويل على واتساب</a>
-          <p class="dn-warn">⚠️ رسوم الشحن <b>غير قابلة للاسترداد</b> في حالة عدم الرد أو عدم استلام الطلب.</p>
+          <p class="dn-warn"><i class="fa-solid fa-triangle-exclamation ico-inline" aria-hidden="true"></i> رسوم الشحن <b>غير قابلة للاسترداد</b> في حالة عدم الرد أو عدم استلام الطلب.</p>
         </div>
         </div></div>
-        <div class="ck-pane" data-pane="3"><h4>✅ راجع طلبك وأرسله</h4><div class="sub">تأكد من كل شيء قبل الإرسال</div>
+        <div class="ck-pane" data-pane="3"><h4><i class="fa-solid fa-circle-check ico-inline" aria-hidden="true"></i> راجع طلبك وأرسله</h4><div class="sub">تأكد من كل شيء قبل الإرسال</div>
           <div class="ck-box"><div class="hd">بيانات التوصيل <button type="button" data-goto="1">تعديل</button></div><div id="rvShip"></div></div>
           <div class="ck-box"><div class="hd">طريقة الدفع <button type="button" data-goto="2">تعديل</button></div><div id="rvPay"></div></div>
           <div class="ck-box"><div class="hd">المنتجات</div><div id="rvItems"></div></div>
       
           <div class="payment-methods-section" style="margin-top:12px">
         <div class="total-summary" id="totalSummary">
-          <div class="total-summary-row subtotal"><span>🛒 إجمالي المنتجات:</span><span id="subtotalAmount">0.00 ج</span></div>
-          <div class="total-summary-row delivery-row" id="deliveryRow"><span>🚚 رسوم التوصيل:</span><span class="delivery-amount" id="deliveryAmount">0.00 ج</span></div>
-          <div class="total-summary-row cod-fee-row" id="codFeeRow"><span>💳 رسوم الدفع عند الاستلام:</span><span class="fee-amount" id="codFeeAmount">0.00 ج</span></div>
-          <div class="total-summary-row" id="couponDiscountRow" style="color:var(--success);font-weight:700;display:none;"><span>🎫 خصم الكوبون:</span><span id="couponDiscountAmount" class="fee-amount" style="background:rgba(5,150,105,0.1);padding:2px 10px;border-radius:var(--radius-full);">-0.00 ج</span></div>
-          <div class="total-summary-row grand-total"><span>💰 المبلغ الإجمالي:</span><span id="grandTotalAmount">0.00 ج</span></div>
+          <div class="total-summary-row subtotal"><span><i class="fa-solid fa-cart-shopping ico-inline" aria-hidden="true"></i> إجمالي المنتجات:</span><span id="subtotalAmount">0.00 ج</span></div>
+          <div class="total-summary-row delivery-row" id="deliveryRow"><span><i class="fa-solid fa-truck-fast ico-inline" aria-hidden="true"></i> رسوم التوصيل:</span><span class="delivery-amount" id="deliveryAmount">0.00 ج</span></div>
+          <div class="total-summary-row cod-fee-row" id="codFeeRow"><span><i class="fa-solid fa-credit-card ico-inline" aria-hidden="true"></i> رسوم الدفع عند الاستلام:</span><span class="fee-amount" id="codFeeAmount">0.00 ج</span></div>
+          <div class="total-summary-row" id="couponDiscountRow" style="color:var(--success);font-weight:700;display:none;"><span><i class="fa-solid fa-ticket ico-inline" aria-hidden="true"></i> خصم الكوبون:</span><span id="couponDiscountAmount" class="fee-amount" style="background:rgba(5,150,105,0.1);padding:2px 10px;border-radius:var(--radius-full);">-0.00 ج</span></div>
+          <div class="total-summary-row grand-total"><span><i class="fa-solid fa-coins ico-inline" aria-hidden="true"></i> المبلغ الإجمالي:</span><span id="grandTotalAmount">0.00 ج</span></div>
         </div>
           </div>
       <div class="free-ship-hint" style="display:none;"></div>

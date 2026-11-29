@@ -30,7 +30,7 @@ function pickCat(v){
 function buildHeader(){
  var bar=$('.top-bar'),tc=$('.top-container');if(!bar||!tc||$('.mk-cats'))return;
  var a=document.createElement('div');a.className='mk-annc';
- var tk=['🚚 توصيل لحد باب بيتك','💵 الدفع عند الاستلام','↩️ استرجاع خلال 24 ساعة','🎁 توصيل مجاني للطلب الأول','⚡ عروض يومية بخصومات حتى 50%'].map(function(t){return '<span>'+t+'</span>'}).join('');
+ var tk=['<i class="fa-solid fa-truck-fast ico-inline" aria-hidden="true"></i> توصيل لحد باب بيتك','<i class="fa-solid fa-hand-holding-dollar ico-inline" aria-hidden="true"></i> الدفع عند الاستلام','<i class="fa-solid fa-rotate-left ico-inline" aria-hidden="true"></i> استرجاع خلال 24 ساعة','<i class="fa-solid fa-gift ico-inline" aria-hidden="true"></i> توصيل مجاني للطلب الأول','<i class="fa-solid fa-bolt ico-inline" aria-hidden="true"></i> عروض يومية بخصومات حتى 50%'].map(function(t){return '<span>'+t+'</span>'}).join('');
  var set='<div class="mk-set" aria-hidden="true">'+tk+tk+'</div>';
  a.setAttribute('role','marquee');a.innerHTML='<div class="mk-track"><div class="mk-set">'+tk+tk+'</div>'+set+'</div>';
  bar.parentNode.insertBefore(a,bar);
