@@ -6829,6 +6829,7 @@ function renderReviewList(a) {
       </div>
       <div class="review-stars" style="font-size:14px">${starsText(r.rating)}</div>
       <div class="review-body">${escReview(r.text)}</div>
+      ${(r.id && getReviewKeys()[r.id]) ? `<div class="review-actions" style="display:flex;gap:14px;margin-top:8px;font-size:13px"><button type="button" data-rv-edit="${escReview(r.id)}" style="background:none;border:0;color:var(--primary,#b8860b);font-weight:700;cursor:pointer;padding:6px 2px;min-height:36px">تعديل</button><button type="button" data-rv-del="${escReview(r.id)}" style="background:none;border:0;color:#c0392b;font-weight:700;cursor:pointer;padding:6px 2px;min-height:36px">حذف</button></div>` : ''}
     </div>
   `).join('');
 }
@@ -6867,6 +6868,76 @@ function selectReviewRating(n) {
   );
 }
 
+// ===== Edit / delete own review (author proof = secret kept in this browser, checked by the database rules) =====
+const REVIEW_KEYS_STORAGE = 'professional_review_keys_v1';
+let editingReviewId = null;
+function getReviewKeys() { return loadFromStorage(REVIEW_KEYS_STORAGE, {}) || {}; }
+function saveReviewKey(id, secret) {
+  try { const k = getReviewKeys(); k[id] = secret; localStorage.setItem(REVIEW_KEYS_STORAGE, JSON.stringify(k)); } catch (e) {}
+}
+function dropReviewKey(id) {
+  try { const k = getReviewKeys(); delete k[id]; localStorage.setItem(REVIEW_KEYS_STORAGE, JSON.stringify(k)); } catch (e) {}
+}
+function newReviewSecret() {
+  const a = new Uint8Array(24); crypto.getRandomValues(a);
+  return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function refreshProductRating(pid) {
+  try {
+    const s = await get(ref(database, 'reviews/' + pid));
+    const d = s.exists() ? s.val() : {};
+    const a = Object.values(d);
+    const avg = a.length ? a.reduce((z, r) => z + (Number(r.rating) || 0), 0) / a.length : 0;
+    await update(ref(database, 'products/' + pid), { rating: { average: Number(avg.toFixed(2)), count: a.length } });
+  } catch (e) { console.warn('ملخص المنتج لم يحدث، التقييم محفوظ', e); }
+}
+// proof node: cleared before and after each edit/delete so it only exists inside the one write
+async function clearReviewProof(rid) { try { await remove(ref(database, 'reviewProof/' + rid)); } catch (e) {} }
+function setReviewFormMode(editing) {
+  const btn = $('#submitReviewBtn');
+  if (btn) btn.innerHTML = editing ? '<i class="fa-solid fa-floppy-disk"></i> حفظ التعديل' : '<i class="fa-solid fa-paper-plane"></i> إرسال التقييم';
+  let c = $('#cancelReviewEdit');
+  if (editing && !c && btn) {
+    c = document.createElement('button');
+    c.type = 'button'; c.id = 'cancelReviewEdit'; c.className = btn.className; c.style.marginInlineStart = '8px'; c.textContent = 'إلغاء';
+    c.onclick = () => cancelReviewEdit();
+    btn.insertAdjacentElement('afterend', c);
+  } else if (!editing && c) c.remove();
+}
+function startReviewEdit(rid) {
+  const r = currentProductReviews.find(x => x.id === rid); if (!r) return;
+  editingReviewId = rid;
+  $('#reviewText').value = r.text || '';
+  selectReviewRating(r.rating);
+  setReviewFormMode(true);
+  $('#reviewText').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#reviewText').focus();
+}
+function cancelReviewEdit() {
+  editingReviewId = null; $('#reviewText').value = ''; selectReviewRating(5); setReviewFormMode(false);
+}
+async function deleteMyReview(rid) {
+  if (!currentDetailProduct || !database) return;
+  const secret = getReviewKeys()[rid]; if (!secret) return;
+  if (!await window.proConfirm('حذف تقييمك؟')) return;
+  const pid = String(currentDetailProduct.id);
+  try {
+    await clearReviewProof(rid);
+    await update(ref(database), { ['reviews/' + pid + '/' + rid]: null, ['reviewProof/' + rid]: secret });
+    await clearReviewProof(rid);
+    dropReviewKey(rid);
+    if (editingReviewId === rid) cancelReviewEdit();
+    await refreshProductRating(pid);
+    NotificationSystem.success('تم حذف تقييمك');
+  } catch (e) { NotificationSystem.error('تعذر حذف التقييم، حاول مرة أخرى'); }
+}
+document.addEventListener('click', (e) => {
+  const eb = e.target.closest && e.target.closest('[data-rv-edit]');
+  if (eb) { startReviewEdit(eb.getAttribute('data-rv-edit')); return; }
+  const db = e.target.closest && e.target.closest('[data-rv-del]');
+  if (db) deleteMyReview(db.getAttribute('data-rv-del'));
+});
+
 async function submitProductReview() {
   if (!currentDetailProduct) return;
   const pid = String(currentDetailProduct.id);
@@ -6878,7 +6949,7 @@ async function submitProductReview() {
     return;
   }
   
-  if (currentProductReviews.some(r => r.customerId === id.customerId)) {
+  if (!editingReviewId && currentProductReviews.some(r => r.customerId === id.customerId)) {
     NotificationSystem.warning('لقد قيّمت هذا المنتج من قبل');
     return;
   }
@@ -6899,19 +6970,23 @@ async function submitProductReview() {
   
   try {
     if (database) {
-      const nr = push(ref(database, 'reviews/' + pid));
-      await set(nr, review);
-      try {
-        const s = await get(ref(database, 'reviews/' + pid));
-        const d = s.exists() ? s.val() : {};
-        const a = Object.values(d);
-        const avg = a.length ? a.reduce((z, r) => z + (Number(r.rating) || 0), 0) / a.length : 0;
-        await update(ref(database, 'products/' + pid), { 
-          rating: { average: Number(avg.toFixed(2)), count: a.length } 
-        });
-      } catch (e) {
-        console.warn('ملخص المنتج لم يحدث، التقييم محفوظ', e);
+      if (editingReviewId) {
+        const rid = editingReviewId, secret = getReviewKeys()[rid];
+        const prev = currentProductReviews.find(x => x.id === rid) || {};
+        if (!secret) throw new Error('NO_REVIEW_KEY');
+        const edited = { customerId: prev.customerId || review.customerId, name: prev.name || review.name, rating: review.rating, text: review.text, verifiedPurchase: !!prev.verifiedPurchase, createdAt: prev.createdAt || review.createdAt, editedAt: Date.now() };
+        await clearReviewProof(rid);
+        await update(ref(database), { ['reviews/' + pid + '/' + rid]: edited, ['reviewProof/' + rid]: secret });
+        await clearReviewProof(rid);
+        editingReviewId = null; setReviewFormMode(false);
+      } else {
+        const nr = push(ref(database, 'reviews/' + pid));
+        const secret = newReviewSecret();
+        saveReviewKey(nr.key, secret); // before the write, so the list that redraws on the live update already shows the buttons
+        try { await update(ref(database), { ['reviews/' + pid + '/' + nr.key]: review, ['reviewOwners/' + nr.key]: secret }); }
+        catch (err) { dropReviewKey(nr.key); throw err; }
       }
+      await refreshProductRating(pid);
     } else {
       const a = loadFromStorage('reviews_' + pid, []);
       a.push(review);
