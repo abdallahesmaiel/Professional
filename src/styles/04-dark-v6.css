@@ -242,3 +242,12 @@ html.sx-dark .mk-mega-panel h4{color:#F4E3B6!important}
 html.sx-dark .mk-mega-panel .row{color:#F0E6D6!important;border-bottom-color:rgba(201,169,110,.2)!important}
 html.sx-dark .mk-mega-panel .row small{color:#D9C08A!important}
 html.sx-dark .od-sheet{color:#F0E6D6!important}
+
+/* ==== pay-select-clear ==== */
+/* الخيار المحدد: دائرة ممتلئة بنقطة بيضاء في المنتصف */
+html body .payment-method-option.selected .pm-radio,html body #paymentMethodsGrid .payment-method-option.selected .pm-radio{background:#C9A96E!important;border-color:#C9A96E!important;box-shadow:none!important}
+html body .payment-method-option.selected .pm-radio::after,html body #paymentMethodsGrid .payment-method-option.selected .pm-radio::after{content:''!important;position:absolute;inset:50% auto auto 50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#fff}
+html.sx-dark body .payment-method-option.selected .pm-radio,html.sx-dark body #paymentMethodsGrid .payment-method-option.selected .pm-radio{background:#E8CE8F!important;border-color:#E8CE8F!important;box-shadow:none!important}
+html.sx-dark body .payment-method-option.selected .pm-radio::after{background:#3A2615}
+/* شارة واحدة فقط: لو الطريقة هي «آخر استخدام» نخفي شارة «فوري» العامة */
+#paymentMethodsGrid .payment-method-option:has(.pm-last) .pm-tag:not(.pm-last):not(.ok){display:none!important}

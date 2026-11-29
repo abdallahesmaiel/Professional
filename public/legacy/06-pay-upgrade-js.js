@@ -40,7 +40,7 @@
     $$('#paymentMethodsGrid .payment-method-option').forEach(function(o){o.setAttribute('aria-checked',o.classList.contains('selected')?'true':'false')});
     var due=$('#payDueAmt'); if(due) due.textContent=money(amt)+' ج';
     var cf=Number(p.codFee())||0;
-    $$('#paymentMethodsGrid .payment-method-option:not([data-payment="cod"]) .pm-tag').forEach(function(t){
+    $$('#paymentMethodsGrid .payment-method-option:not([data-payment="cod"]) .pm-tag:not(.pm-last)').forEach(function(t){
       var key=t.parentNode.getAttribute('data-payment');
       t.textContent=cf>0?('وفّر '+money(cf)+' ج'):(key==='bank'?'':'فوري'); if(cf>0)t.classList.add('ok');
     });
