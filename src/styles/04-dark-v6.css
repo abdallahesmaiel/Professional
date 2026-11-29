@@ -258,3 +258,7 @@ html.sx-dark body .payment-method-option.selected .pm-radio::after{background:#3
 #checkoutModalOverlay .ico-inline{color:var(--accent-dark,#A6864B)}
 .mk-annc .ico-inline,.hero-badge .ico-inline,.flash-sale-title .ico-inline{color:inherit}
 html.sx-dark #checkoutModalOverlay .ico-inline{color:#E8CE8F}
+
+/* ==== emoji-to-icon ==== */
+.emo-i{display:inline-block;width:1.1em;text-align:center;margin-inline:.05em .3em;font-size:.95em;line-height:1;vertical-align:-.08em}
+button>.emo-i:only-child,.mk-dock-wa .emo-i{margin:0}
