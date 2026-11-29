@@ -25,11 +25,14 @@ export function startLegacyRuntime() {
       : origWin(type, fn, opts);
 
   const base = import.meta.env.BASE_URL;
-  const loads = classicScripts.map(
-    (name) =>
+  // Production: the 27 scripts are concatenated (same order) into one file by scripts/prerender.mjs.
+  const bundle = typeof window !== 'undefined' && window.__LEGACY_BUNDLE;
+  const files = bundle ? [bundle] : classicScripts.map((name) => `legacy/${name}.js`);
+  const loads = files.map(
+    (f) =>
       new Promise((resolve) => {
         const s = document.createElement('script');
-        s.src = `${base}legacy/${name}.js`;
+        s.src = f.startsWith('http') ? f : `${base}${f}`;
         s.async = false; // keep execution order
         s.onload = s.onerror = () => resolve();
         document.body.appendChild(s);

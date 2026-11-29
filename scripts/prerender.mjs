@@ -2,6 +2,7 @@
 // so Google/Facebook crawlers see real markup (hero, menus, about/contact text) without running JS.
 import { createServer } from 'vite';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,13 +12,19 @@ try {
   const { render } = await server.ssrLoadModule('/src/entry-server.jsx');
   const file = path.join(root, process.env.OUT||'dist/index.html');
   const html = fs.readFileSync(file, 'utf8');
-  // Preload hints: the 27 legacy scripts and the store-core chunk start downloading in parallel
-  // with the main bundle instead of one after another (execution order is unchanged).
+  // 1) Concatenate the 27 classic scripts (same order) into one hashed file: 1 request instead of 27.
+  // 2) Preload hints so the bundle, the store-core chunk and the public products list download in parallel.
   const dir = path.dirname(file);
-  const core = fs.readdirSync(path.join(dir, 'assets')).find((f) => /^store-core-.*\.js$/.test(f));
   const names = JSON.parse(fs.readFileSync(path.join(root, 'src/legacy/classicScripts.json'), 'utf8'));
-  const hints = names.map((n) => `<link rel="preload" as="script" href="./legacy/${n}.js">`).join('\n  ')
-    + (core ? `\n  <link rel="modulepreload" href="./assets/${core}">` : '');
+  const code = names.map((n) => fs.readFileSync(path.join(root, 'public/legacy', n + '.js'), 'utf8')).join('\n;\n');
+  const hash = crypto.createHash('sha1').update(code).digest('hex').slice(0, 10);
+  const bundleName = `legacy-${hash}.js`;
+  fs.writeFileSync(path.join(dir, bundleName), code);
+  const core = fs.readdirSync(path.join(dir, 'assets')).find((f) => /^store-core-.*\.js$/.test(f));
+  const dbUrl = (fs.readFileSync(path.join(root, 'src/legacy/store-core.js'), 'utf8').match(/databaseURL:\s*"([^"]+)"/) || [])[1];
+  const hints = `<script>window.__LEGACY_BUNDLE="${bundleName}";</script>\n  <link rel="preload" as="script" href="./${bundleName}">`
+    + (core ? `\n  <link rel="modulepreload" href="./assets/${core}">` : '')
+    + (dbUrl ? `\n  <link rel="preload" as="fetch" crossorigin="anonymous" href="${dbUrl}/products.json">` : '');
   let out = html.replace('<div id="root"></div>', `<div id="root">${render()}</div>`);
   out = out.replace('</head>', `  ${hints}\n</head>`);
   fs.writeFileSync(file, out);

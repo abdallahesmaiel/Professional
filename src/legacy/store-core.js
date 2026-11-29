@@ -4825,7 +4825,8 @@ function loadProducts() {
     return; 
   }
   try {
-    onValue(ref(database, 'products'), (snap) => {
+    let __fbDelivered = false;
+    const __applyProducts = (snap) => {
       allProducts = [];
       if (snap.exists()) {
         snap.forEach(child => {
@@ -4881,7 +4882,20 @@ function loadProducts() {
         window.__storeProductUrlHandled = true;
         handleProductUrlOnLoad();
       }
-    }, (err) => { 
+    };
+    // Fast first paint: the products list is public, so fetch it over plain HTTPS in parallel
+    // (preloaded from index.html) instead of waiting for the Firebase socket. Firebase still
+    // takes over as soon as it connects (live updates), and wins if it answers first.
+    try {
+      fetch(`${firebaseConfig.databaseURL}/products.json`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+        if (__fbDelivered || !j || typeof j !== 'object') return;
+        __applyProducts({
+          exists: () => true,
+          forEach: (fn) => { Object.keys(j).forEach((k) => { const v = j[k]; if (v && typeof v === 'object') fn({ key: k, val: () => v }); }); }
+        });
+      }).catch(() => {});
+    } catch (_) {}
+    onValue(ref(database, 'products'), (snap) => { __fbDelivered = true; __applyProducts(snap); }, (err) => { 
       console.error('❌ خطأ Firebase:', err); 
       if (allProducts.length && productsFromCache) {
         NotificationSystem.warning('تعذر التحديث، بنعرض آخر نسخة محفوظة من المنتجات', 'اتصال ضعيف');
