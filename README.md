@@ -36,3 +36,8 @@ Firebase Realtime Database (`products`, `settings/*`, `coupons`, `orders`, `retu
 
 ## Porting plan (Stage 2+)
 Port one legacy layer at a time to hooks/components, deleting its script from `classicScripts.json`: 1) dialogs + notifications, 2) theme (dark mode), 3) `useProducts` (Firebase onValue) + product grid/cards, 4) cart (`useCart`, localStorage), 5) filters sheet, 6) product modal, 7) checkout steps + payment methods + shipping zones, 8) orders/tracking/returns, 9) reviews. Compare screenshots (see `docs/`) after each step.
+
+## AdSense (removed until the site is approved)
+The Google AdSense script was removed from `index.html` (it showed no ads: status "unfilled", no ads.txt). Publisher ID: `ca-pub-4449572474961813`.
+To re-add after approval, put this in `<head>` of `index.html` (and add `public/ads.txt` with `google.com, pub-4449572474961813, DIRECT, f08c47fec0942fa0`):
+`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4449572474961813" crossorigin="anonymous"></script>`
