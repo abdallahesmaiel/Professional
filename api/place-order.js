@@ -152,25 +152,20 @@ module.exports = async function handler(req, res) {
     const total = Math.max(0, round2(subtotal + deliveryFee + codFee - discount));
     const requiresDeposit = zoneKey !== 'edfu' && method === 'cod' && zoneBase > 0;
 
-    // reserve the coupon for this phone (once per customer, atomically), then count the use
-    let reservedUse = false;
+    // count the coupon use first (atomic with ETag), roll back with a decrement if the order is not saved.
+    // The once-per-phone mark is written in the same atomic write as the order, so a failed order never strands it.
+    let counted = false;
     if (couponId) {
       const usePath = `couponUses/${couponId}/${phoneHash}`;
-      const okUse = await dbPutIf(usePath, token, { usedAt: Date.now() }, 'null_etag');
-      if (!okUse) throw fail(409, 'coupon_used', 'لقد استخدمت هذا الكوبون من قبل. كل عميل يمكنه استخدامه مرة واحدة فقط.');
-      reservedUse = true;
+      if (await dbGet(usePath, token)) throw fail(409, 'coupon_used', 'لقد استخدمت هذا الكوبون من قبل. كل عميل يمكنه استخدامه مرة واحدة فقط.');
       const maxUses = coupon.maxUses !== undefined && coupon.maxUses !== null ? Number(coupon.maxUses) : null;
-      let counted = false;
       for (let i = 0; i < 6 && !counted; i++) {
         const cur = await dbGetEtag(`coupons/${couponId}/usedCount`, token);
         const n = Number(cur.val || 0);
         if (maxUses !== null && n >= maxUses) break;
         counted = await dbPutIf(`coupons/${couponId}/usedCount`, token, n + 1, cur.etag);
       }
-      if (!counted) {
-        await dbDelete(usePath, token);
-        throw fail(409, 'coupon_maxed', 'تم استخدام الحد الأقصى للكوبون');
-      }
+      if (!counted) throw fail(409, 'coupon_maxed', 'تم استخدام الحد الأقصى للكوبون');
     }
 
     const createdAt = Date.now();
@@ -183,6 +178,7 @@ module.exports = async function handler(req, res) {
       status: 'pending', createdAt
     };
     const updates = { ['orders/' + orderKey]: order, ['orderPhoneIndex/' + phoneHash]: { hasOrder: true, createdAt } };
+    if (couponId) updates[`couponUses/${couponId}/${phoneHash}`] = { usedAt: createdAt };
     const byVendor = {};
     items.forEach(it => { if (!it.vendorId) return; const { vendorId, ...clean } = it; (byVendor[vendorId] = byVendor[vendorId] || []).push(clean); });
     Object.entries(byVendor).forEach(([vid, its]) => {
@@ -193,11 +189,11 @@ module.exports = async function handler(req, res) {
     });
     const ok = await dbPatchRoot(token, updates);
     if (!ok) {
-      if (reservedUse) {
-        await dbDelete(`couponUses/${couponId}/${phoneHash}`, token);
+      if (counted) {
         const cur = await dbGetEtag(`coupons/${couponId}/usedCount`, token).catch(() => null);
         if (cur) await dbPutIf(`coupons/${couponId}/usedCount`, token, Math.max(0, Number(cur.val || 0) - 1), cur.etag);
       }
+      if (couponId && await dbGet(`couponUses/${couponId}/${phoneHash}`, token).catch(() => null)) throw fail(409, 'coupon_used', 'لقد استخدمت هذا الكوبون من قبل. كل عميل يمكنه استخدامه مرة واحدة فقط.');
       throw fail(502, 'write_failed', 'تعذر حفظ الطلب، حاول مرة أخرى');
     }
     res.status(200).json({ ok: true, orderId: orderKey, order });
