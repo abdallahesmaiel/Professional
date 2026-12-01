@@ -33,7 +33,8 @@ module.exports = async (req, res) => {
       offers: { '@type': 'Offer', url, priceCurrency: 'EGP', price: price.toFixed(2), availability: 'https://schema.org/' + avail, itemCondition: 'https://schema.org/NewCondition' } };
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
       .replace(/<meta name="description"[^>]*>/, '')
-      .replace(/<meta property="og:(title|description|type)"[^>]*>/g, '');
+      .replace(/<meta property="og:(title|description|type)"[^>]*>/g, '')
+      .replace(/<!-- seo:home-start -->[\s\S]*?<!-- seo:home-end -->/g, '');
     const head = `<meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">` +
       `<meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">` +
       (img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:image" content="${esc(img)}">` : '') +
