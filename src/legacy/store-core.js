@@ -4048,7 +4048,31 @@ async function submitOrderImpl(e) {
   
   if (database) {
     try {
-      const nr = push(ref(database, 'orders'));
+      // الخادم يعيد حساب الأسعار والشحن والكوبون من قاعدة البيانات (api/place-order)
+      let serverRes = null, serverJson = null;
+      try {
+        serverRes = await fetch('/api/place-order', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            items: cartItems.map(i => ({ productId: i.productId, quantity: i.quantity, note: i.note || '' })),
+            recipientName: name, address, phone, zone: zoneKey, zoneName: getZoneName(zoneKey),
+            paymentMethod: selectedPaymentMethod, couponCode: appliedCoupon ? appliedCoupon.code : ''
+          })
+        });
+        serverJson = await serverRes.json().catch(() => null);
+      } catch (netErr) { serverRes = null; }
+      const serverOk = !!(serverRes && serverRes.ok && serverJson && serverJson.ok);
+      if (serverRes && !serverOk && ![404, 405, 503].includes(serverRes.status) && serverRes.status < 500) {
+        const sErr = new Error(serverJson?.error === 'coupon_used' ? 'COUPON_ALREADY_USED' : 'SERVER_REJECTED');
+        sErr.userMessage = serverJson?.message || '';
+        throw sErr;
+      }
+      if (serverOk) {
+        Object.keys(orderData).forEach(k => delete orderData[k]);
+        Object.assign(orderData, serverJson.order);
+      }
+      const nr = serverOk ? { key: serverJson.orderId } : push(ref(database, 'orders'));
+      if (!serverOk) {
       const phoneHash = await hashFirstOrderPhone(phone);
       if (!phoneHash) throw new Error('PHONE_HASH_FAILED');
 
@@ -4097,6 +4121,7 @@ async function submitOrderImpl(e) {
         }
       }
       
+      }
       myOrders.unshift({ orderId: nr.key, ...orderData, rejectionReason: '' });
       cartItems = [];
       saveCart();
@@ -4122,6 +4147,11 @@ async function submitOrderImpl(e) {
           btn.disabled = false; 
           btn.innerHTML = '🚀 إرسال الطلب'; 
         }
+        return;
+      }
+      if (err?.message === 'SERVER_REJECTED') {
+        NotificationSystem.error(err.userMessage || 'تعذر إرسال الطلب، راجع السلة وحاول مرة أخرى.');
+        if (btn) { btn.disabled = false; btn.innerHTML = '🚀 إرسال الطلب'; }
         return;
       }
       const serverCode = err?.code || err?.message || 'UNKNOWN_ERROR';
