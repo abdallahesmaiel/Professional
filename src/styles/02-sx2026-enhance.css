@@ -460,3 +460,16 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html body #backToTop{bottom:28px!important}
   html body #mkInstall{bottom:86px!important}
 }
+
+/* تحسينات قراءة الموبايل (الخطوة 5): خطوط أكبر وتباين أوضح، وإخفاء الشريط الفارغ تحت عدد المنتجات */
+#searchResultsHeading[hidden]{display:none!important}
+@media (max-width:640px){
+  .bottom-nav .nav-item span{font-size:10.5px!important;line-height:1.2}
+  html:not(.sx-dark) .bottom-nav .nav-item:not(.active) span{color:#8a6a3a!important}
+  html:not(.sx-dark) .bottom-nav .nav-item.active span{color:#7a5a24!important}
+  html:not(.sx-dark) .pr s,html:not(.sx-dark) .original-price{color:#6b7280!important}
+  .pr s{font-size:12px!important}
+  .discount-label{font-size:11.5px!important}
+  .flash-sale .label,.countdown .label{font-size:9px!important}
+  .card small{font-size:11px!important}
+}
