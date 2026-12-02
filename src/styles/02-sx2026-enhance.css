@@ -427,3 +427,22 @@ html.sx-dark .search-suggestion-all{border-top-color:rgba(201,169,110,.25)!impor
 #productDetailModal .wa-order-btn:disabled{opacity:.5}
 html.sx-dark #productDetailModal .wa-order-btn{background:#12331F!important;color:#E8F5EC!important;border:1.5px solid #4CD17E!important}
 html.sx-dark #productDetailModal .wa-order-btn i{color:#4CD17E!important}
+
+/* نافذة طلب واتساب */
+#waOrderModal{z-index:1100}
+#waOrderModal .wa-order-card{position:relative;max-width:440px;width:100%;padding:20px;background:var(--card-bg,#fff);color:var(--primary-dark,#3b2a1a);border-radius:20px}
+#waOrderModal h3{margin:0 0 10px;font-size:17px}
+#waOrderModal .wa-order-product{font-weight:700;margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(201,169,110,.15)}
+#waOrderModal .form-group{margin-bottom:10px}
+#waOrderModal label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+#waOrderModal input,#waOrderModal select{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(201,169,110,.45);font:inherit;font-size:16px;background:#fff;color:#2a1c10}
+#waOrderModal .wa-order-note{font-size:12px;margin:8px 0 12px;opacity:.85}
+#waOrderModal .wa-order-error{background:#fde8e8;color:#8a1c1c;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+#waOrderModal .wa-order-btn{display:block;background:#0E7A3E!important;color:#fff!important;border:0!important;min-height:46px;border-radius:12px;font-weight:800;text-decoration:none;line-height:46px;cursor:pointer}
+#waOrderModal .wa-order-btn:disabled{opacity:.55}
+html.sx-dark #waOrderModal .wa-order-card{background:#241710!important;color:#F5EDE4!important}
+html.sx-dark #waOrderModal label,html.sx-dark #waOrderModal h3,html.sx-dark #waOrderModal .wa-order-note{color:#F5EDE4!important}
+html.sx-dark #waOrderModal .wa-order-product{background:rgba(201,169,110,.16);color:#E8CE8F}
+html.sx-dark #waOrderModal input,html.sx-dark #waOrderModal select{background:#1B110A!important;color:#F5EDE4!important;border-color:rgba(201,169,110,.4)!important}
+html.sx-dark #waOrderModal .wa-order-error{background:#3a1616;color:#ffd0d0}
+html.sx-dark #waOrderModal .wa-order-btn{background:#12331F!important;color:#E8F5EC!important;border:1.5px solid #4CD17E!important}
