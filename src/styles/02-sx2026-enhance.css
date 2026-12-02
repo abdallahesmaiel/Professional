@@ -409,3 +409,14 @@ html body.rx-list .products-grid .product-card .price-container { display: flex 
 .sp-chip{border:1.5px solid var(--border,#e2d6bd);background:var(--card-bg,#fff);color:inherit;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .sp-chip.active{background:#a6864b;border-color:#a6864b;color:#fff}
 html.sx-dark .sp-chip:not(.active){background:#1f1f1f;border-color:#4a4030;color:#e8d9b5}
+
+/* الوضع الداكن: نصوص اقتراحات البحث (اسم المنتج) فاتحة دائماً على الخلفية الداكنة */
+html.sx-dark .search-suggestions{background:#241710!important}
+html.sx-dark .search-suggestion-item,html.sx-dark .search-suggestion-category,html.sx-dark .search-suggestion-all{background:transparent!important;color:#F5EDE4!important}
+html.sx-dark .search-suggestion-item:hover,html.sx-dark .search-suggestion-category:hover,html.sx-dark .search-suggestion-all:hover{background:rgba(201,169,110,.14)!important}
+html.sx-dark .suggestion-info strong,html.sx-dark .search-suggestion-category strong,html.sx-dark .search-suggestion-category span{color:#F5EDE4!important}
+html.sx-dark .suggestion-info small,html.sx-dark .search-suggestion-category small{color:#D9C7A6!important}
+html.sx-dark .search-suggestion-all,html.sx-dark .suggestion-arrow,html.sx-dark .suggestion-icon{color:#E8CE8F!important}
+html.sx-dark .suggestion-thumb{background:#fff}
+html.sx-dark .search-suggestion-empty{color:#D9C7A6!important}
+html.sx-dark .search-suggestion-all{border-top-color:rgba(201,169,110,.25)!important}
