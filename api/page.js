@@ -30,7 +30,11 @@ module.exports = async (req, res) => {
     const title = `${name} | سوق بروفيشنال`;
     const prod = { '@context': 'https://schema.org', '@type': 'Product', name, description: desc, sku: String(d.barcode || id), url,
       ...(img ? { image: [img] } : {}), ...(d.brand ? { brand: { '@type': 'Brand', name: String(d.brand) } } : {}),
-      offers: { '@type': 'Offer', url, priceCurrency: 'EGP', price: price.toFixed(2), availability: 'https://schema.org/' + avail, itemCondition: 'https://schema.org/NewCondition' } };
+      ...(d.rating && Number(d.rating.count) > 0 && Number(d.rating.average) > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: String(Math.round(Number(d.rating.average) * 10) / 10), reviewCount: String(Math.floor(Number(d.rating.count))) } } : {}),
+      offers: { '@type': 'Offer', url, priceCurrency: 'EGP', price: price.toFixed(2), priceValidUntil: new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10), availability: 'https://schema.org/' + avail, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'سوق بروفيشنال' } } };
+    const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'سوق بروفيشنال', item: origin + '/' },
+      { '@type': 'ListItem', position: 2, name, item: url } ] };
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
       .replace(/<meta name="description"[^>]*>/, '')
       .replace(/<meta property="og:(title|description|type)"[^>]*>/g, '')
@@ -38,7 +42,7 @@ module.exports = async (req, res) => {
     const head = `<meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">` +
       `<meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">` +
       (img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:image" content="${esc(img)}">` : '') +
-      `<script type="application/ld+json">${ld(prod)}</script>`;
+      `<script type="application/ld+json">${ld(prod)}</script><script type="application/ld+json">${ld(crumbs)}</script>`;
     html = html.replace('</head>', head + '</head>');
     html = html.replace(/<body([^>]*)>/, `<body$1><noscript><h1>${esc(name)}</h1><p>${esc(desc)}</p>${img ? `<img src="${esc(img)}" alt="${esc(name)}" width="400">` : ''}<p>السعر: ${price} ج.م</p></noscript>`);
   } catch (e) { /* أي خطأ: نعرض الصفحة العادية */ }

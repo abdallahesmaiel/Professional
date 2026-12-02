@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
       if (d.vendorId && (d.approval !== 'approved' || d.vendorSuspended === true)) continue;
       if (!/^[-\w]+$/.test(id)) continue;
       const img = d.image || (d.cloudinary_public_id ? `https://res.cloudinary.com/${CLOUD}/image/upload/${d.cloudinary_public_id}` : '');
-      urls += `<url><loc>${origin}/?product=${encodeURIComponent(id)}</loc><changefreq>weekly</changefreq><priority>0.8</priority>` +
+      urls += `<url><loc>${origin}/?product=${encodeURIComponent(id)}</loc>${Number(d.updatedAt || d.createdAt) > 0 ? `<lastmod>${new Date(Number(d.updatedAt || d.createdAt)).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.8</priority>` +
         (img && /^https?:/.test(img) ? `<image:image><image:loc>${x(img)}</image:loc><image:title>${x(d.name || '')}</image:title></image:image>` : '') + `</url>`;
       n++;
     }
