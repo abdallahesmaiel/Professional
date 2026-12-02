@@ -420,3 +420,10 @@ html.sx-dark .search-suggestion-all,html.sx-dark .suggestion-arrow,html.sx-dark 
 html.sx-dark .suggestion-thumb{background:#fff}
 html.sx-dark .search-suggestion-empty{color:#D9C7A6!important}
 html.sx-dark .search-suggestion-all{border-top-color:rgba(201,169,110,.25)!important}
+
+/* زر اطلب على واتساب في نافذة المنتج */
+#productDetailModal .wa-order-btn{background:#0E7A3E!important;color:#fff!important;border:0!important;min-height:44px}
+#productDetailModal .wa-order-btn[hidden]{display:none!important}
+#productDetailModal .wa-order-btn:disabled{opacity:.5}
+html.sx-dark #productDetailModal .wa-order-btn{background:#12331F!important;color:#E8F5EC!important;border:1.5px solid #4CD17E!important}
+html.sx-dark #productDetailModal .wa-order-btn i{color:#4CD17E!important}

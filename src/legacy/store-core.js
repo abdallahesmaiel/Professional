@@ -4414,6 +4414,8 @@ function openProductDetail(productId) {
   
   $('#detailAddToCart').disabled = !stock;
   $('#detailQuickBuy').disabled = !stock;
+  const waBtn = $('#detailWhatsappOrder');
+  if (waBtn) { waBtn.hidden = !storeWhatsappNumber; waBtn.disabled = !stock; }
   $('#detailAddToCart').dataset.productId = productId;
   $('#detailQuickBuy').dataset.productId = productId;
   
@@ -4500,6 +4502,17 @@ async function shareCurrentProduct() {
 
 $('#detailCloseTopBtn')?.addEventListener('click', () => closeProductDetail());
 $('#detailShareBtn')?.addEventListener('click', shareCurrentProduct);
+
+// ===== اطلب على واتساب: يفتح محادثة المتجر برسالة جاهزة فيها المنتج والسعر والرابط =====
+$('#detailWhatsappOrder')?.addEventListener('click', function() {
+  const p = currentDetailProduct;
+  const num = storeWhatsappNumber || window.__waNum || '';
+  if (!p || !p.id || !num) { try { NotificationSystem.warning('رقم واتساب المتجر غير متاح الآن'); } catch (_) {} return; }
+  const pi = getEffectivePrice(p);
+  const link = new URL('/api/product-share?product=' + encodeURIComponent(String(p.id)), window.location.origin).href;
+  const text = ['مرحباً، أريد طلب هذا المنتج:', '', 'المنتج: ' + (p.name || ''), 'السعر: ' + pi.finalPrice.toFixed(2) + ' ج', 'الكمية: 1', link].join('\n');
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+});
 
 // ===== استعادة مكان العميل بعد تحديث الصفحة (نفس الصفحة / نفس المنتج / نفس مكان التمرير) =====
 // sessionStorage: خاص بنفس التاب فقط. فتح رابط جديد أو تاب جديد يبدأ من الرئيسية كالمعتاد.
