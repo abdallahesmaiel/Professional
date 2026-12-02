@@ -8,7 +8,7 @@ Arabic RTL storefront. This is **Stage 1** of the move from one 925 KB HTML file
   Their markup is the original markup, kept 1:1 in `src/templates/*.html`.
 - CSS is split into 4 files in `src/styles` (same order as the original, so the look is identical, light and dark).
 - Store behaviour is **not rewritten yet**. It runs as before:
-  - `src/legacy/store-core.js` (7,700 lines): Firebase, products, cart, checkout, orders, tracking, returns, reviews, coupons. Only the 3 Firebase import lines changed (CDN URL -> npm `firebase@10.7.1`). Config and logic are untouched.
+  - `src/legacy/core/*.js` (16 files by area, joined into one module at build time by vite.config.js; `store-core.js` is only the entry stub): Firebase, products, cart, checkout, orders, tracking, returns, reviews, coupons. Only the 3 Firebase import lines changed (CDN URL -> npm `firebase@10.7.1`). Config and logic are untouched.
   - `public/legacy/*.js` (27 scripts, numbered in original order): later upgrade layers (dark mode, filters, payment UI, PDP, search, ...). Loaded by `src/hooks/useLegacyRuntime.js`.
 - These scripts find elements by id and write HTML into them. So React renders the shell once and **never re-renders it** (no state in components yet). Do not add React state to the shell components without porting the matching legacy script first.
 

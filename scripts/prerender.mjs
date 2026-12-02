@@ -21,7 +21,7 @@ try {
   const bundleName = `legacy-${hash}.js`;
   fs.writeFileSync(path.join(dir, bundleName), code);
   const core = fs.readdirSync(path.join(dir, 'assets')).find((f) => /^store-core-.*\.js$/.test(f));
-  const dbUrl = (fs.readFileSync(path.join(root, 'src/legacy/store-core.js'), 'utf8').match(/databaseURL:\s*"([^"]+)"/) || [])[1];
+  const dbUrl = (fs.readFileSync(path.join(root, 'src/legacy/core/01-firebase-fcm-terms.js'), 'utf8').match(/databaseURL:\s*"([^"]+)"/) || [])[1];
   const hints = `<script>window.__LEGACY_BUNDLE="${bundleName}";</script>\n  <link rel="preload" as="script" href="./${bundleName}">`
     + (core ? `\n  <link rel="modulepreload" href="./assets/${core}">` : '')
     + (dbUrl ? `\n  <link rel="preload" as="fetch" crossorigin="anonymous" href="${dbUrl}/products.json">` : '');
