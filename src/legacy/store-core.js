@@ -5333,6 +5333,33 @@ function getSearchMatches(query) {
   });
 }
 
+// ترتيب الأنسب: الاسم أهم من الماركة والقسم والوصف، والمطابقة من أول الكلمة أقوى
+function searchRelevanceScore(p, query) {
+  const q = normalizeStoreSearchText(query);
+  if (!q) return 0;
+  const tokens = q.split(' ').filter(Boolean);
+  const name = normalizeStoreSearchText(p.name || '');
+  const nameWords = name.split(' ');
+  const brand = normalizeStoreSearchText([p.brand, p.manufacturer, p.model].filter(Boolean).join(' '));
+  const cat = normalizeStoreSearchText(getStoreCategoryLabel(p.category || ''));
+  const desc = normalizeStoreSearchText(p.description || '');
+  let score = 0;
+  if (name === q) score += 100;
+  else if (name.startsWith(q)) score += 60;
+  else if (name.includes(q)) score += 40;
+  tokens.forEach(t => {
+    if (nameWords.includes(t)) score += 12;
+    else if (nameWords.some(w => w.startsWith(t))) score += 8;
+    else if (name.includes(t)) score += 5;
+    if (brand.includes(t)) score += 4;
+    if (cat.includes(t)) score += 2;
+    if (desc.includes(t)) score += 1;
+  });
+  if ((p.quantity ?? 1) > 0) score += 3;
+  if ((p.rating?.count || 0) > 0) score += Math.min(3, (p.rating.average || 0) * 0.6);
+  return score;
+}
+
 function facetDiscountPct(p) {
   const e = getEffectivePrice(p);
   return e.hasDiscount && e.basePrice > 0 ? Math.round((1 - e.finalPrice / e.basePrice) * 100) : 0;
@@ -5450,6 +5477,13 @@ function getFilteredAndSortedProducts() {
   if (storeFacets.discount) f = f.filter(p => facetDiscountPct(p) >= storeFacets.discount);
 
   switch (currentSort) {
+    case 'relevance': {
+      if (currentSearchQuery) {
+        const sc = new Map(f.map(p => [String(p.id), searchRelevanceScore(p, currentSearchQuery)]));
+        f.sort((a,b) => (sc.get(String(b.id)) - sc.get(String(a.id))) || (b.createdAt||0) - (a.createdAt||0));
+      } else f.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+      break;
+    }
     case 'discount': f.sort((a,b) => facetDiscountPct(b) - facetDiscountPct(a) || (b.createdAt||0) - (a.createdAt||0)); break;
     case 'rating': f.sort((a,b) => ((b.rating?.average||0) - (a.rating?.average||0)) || ((b.rating?.count||0) - (a.rating?.count||0))); break;
     case 'newest': f.sort((a,b) => (b.createdAt||0) - (a.createdAt||0)); break;
@@ -6070,6 +6104,7 @@ function openSearchResultsPage(query){
     // البحث عن اسم/ماركة (مثل Samsung) يعرض جميع المنتجات المطابقة.
     currentSearchQuery=q;
     currentCategory='all';
+    currentSort='relevance';
   }
 
   homeVisibleLimit=20;
@@ -6088,7 +6123,17 @@ function syncSearchPageControls(){
   const mn=document.getElementById('searchPagePriceMin');
   const mx=document.getElementById('searchPagePriceMax');
   if(cat) cat.value=currentCategory;
-  if(sort) sort.value=currentSort;
+  if(sort){
+    sort.value=currentSort;
+    const w=sort.closest('.pretty-select-wrap');
+    if(w){
+      const opts=[...w.querySelectorAll('.pretty-select-option')];
+      const o=opts.find(x=>x.dataset.value===sort.value)||opts[0];
+      const v=w.querySelector('.pretty-select-value');
+      opts.forEach(x=>x.classList.toggle('active',x===o));
+      if(o&&v) v.textContent=o.textContent.replace(/✓/g,'').trim();
+    }
+  }
   if(mn) mn.value=currentPriceMin ?? '';
   if(mx) mx.value=currentPriceMax ?? '';
 }
@@ -6097,6 +6142,17 @@ function populateSearchPageControls(){
   // القوائم الأساسية موجودة كـ <select> HTML لتستفيد من CSS الأصلي
   // ولا يتم إنشاء قائمة بديلة من JavaScript.
   syncSearchPageControls();
+}
+
+function renderSearchChips(){
+  const box=document.getElementById('searchPageChips');
+  if(!box) return;
+  const chips=[
+    {k:'inStock',label:'متوفر فقط',on:storeFacets.inStock},
+    {k:'discount',label:'عليه خصم',on:storeFacets.discount>0},
+    {k:'rating',label:'تقييم ٤ فأكثر',on:storeFacets.rating>=4}
+  ];
+  box.innerHTML=chips.map(c=>`<button type="button" class="sp-chip${c.on?' active':''}" data-chip="${c.k}" aria-pressed="${c.on}">${c.label}</button>`).join('');
 }
 
 function renderSearchPage(){
@@ -6136,6 +6192,7 @@ function renderSearchPage(){
     bindProductGridEvents(container);
   }
 
+  renderSearchChips();
   renderSearchSimilar(matches);
   const wrap=document.getElementById('searchPageLoadMoreWrap');
   const btn=document.getElementById('searchPageLoadMoreBtn');
@@ -6398,6 +6455,15 @@ function setupSearch() {
     if(currentPriceMin!==null&&currentPriceMax!==null&&currentPriceMin>currentPriceMax){
       NotificationSystem.warning('السعر الأدنى أكبر من الأعلى');return;
     }
+    homeVisibleLimit=20;
+    renderSearchPage();
+  });
+  document.getElementById('searchPageChips')?.addEventListener('click',e=>{
+    const b=e.target.closest('[data-chip]'); if(!b) return;
+    const k=b.dataset.chip;
+    if(k==='inStock') storeFacets.inStock=!storeFacets.inStock;
+    else if(k==='discount') storeFacets.discount=storeFacets.discount>0?0:1;
+    else if(k==='rating') storeFacets.rating=storeFacets.rating>=4?0:4;
     homeVisibleLimit=20;
     renderSearchPage();
   });

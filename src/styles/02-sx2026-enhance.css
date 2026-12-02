@@ -403,3 +403,9 @@ html body.rx-list .products-grid .product-card .compare-btn-mini span { display:
 html body.rx-list .products-grid .product-card .compare-btn-mini i { font-size: 13px !important; margin: 0 !important; }
 html body.rx-list .products-grid .product-card .product-name { padding: 0 0 0 46px !important; }
 html body.rx-list .products-grid .product-card .price-container { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 2px 8px !important; }
+
+/* شرائح الفلترة السريعة في صفحة نتائج البحث */
+.search-page-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sp-chip{border:1.5px solid var(--border,#e2d6bd);background:var(--card-bg,#fff);color:inherit;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.sp-chip.active{background:#a6864b;border-color:#a6864b;color:#fff}
+html.sx-dark .sp-chip:not(.active){background:#1f1f1f;border-color:#4a4030;color:#e8d9b5}
