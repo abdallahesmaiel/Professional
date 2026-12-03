@@ -518,3 +518,50 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html body .top-bar .top-action-btn{width:34px!important}
   html body .top-bar .cart-widget-top{padding:0 7px!important}
 }
+
+/* توازن الهيدر: الاسمين نفس الحجم والخط، نفس البعد عن اللوجو، ومتوسطين رأسيا مع صف الأيقونات */
+@media (max-width:899px){
+  html body .top-bar{--sx-r:32px;--sx-gap:12px;--sx-rowc:29px;--sx-d:64px}
+  html body .top-bar .bn-souq,html body .top-bar .bn-pro{position:absolute!important;top:var(--sx-rowc)!important;transform:translateY(-50%)!important;margin:0!important;font-size:16px!important;line-height:1!important;font-weight:900!important;z-index:2}
+  html body .top-bar .bn-souq{left:calc(50% + var(--sx-r) + var(--sx-gap))!important;right:auto!important;text-align:left}
+  html body .top-bar .bn-pro{right:calc(50% + var(--sx-r) + var(--sx-gap))!important;left:auto!important;text-align:right}
+  html body .top-bar .logo-area{top:calc(49px - var(--sx-d)/2)!important}
+}
+@media (max-width:400px){
+  html body .top-bar{--sx-r:29px;--sx-gap:10px;--sx-d:58px}
+  html body .top-bar .bn-souq,html body .top-bar .bn-pro{font-size:14.5px!important}
+}
+@media (max-width:380px){
+  html body .top-bar .bn-souq,html body .top-bar .bn-pro{font-size:13.5px!important}
+}
+@media (max-width:380px){html body .top-bar{--sx-r:27px;--sx-d:54px}}
+@media (max-width:899px){
+  html body .top-bar .top-right{margin-inline-start:auto!important;gap:6px!important}
+}
+@media (max-width:380px){
+  html body .top-bar{--sx-gap:8px}
+  html body .top-bar .top-right{gap:4px!important}
+  html body .top-bar .top-container{padding-left:10px!important;padding-right:10px!important}
+}
+/* أزرار الصف بنفس المقاس */
+@media (max-width:899px){
+  html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;margin:0!important}
+  html body .top-bar .top-right,html body .top-bar .top-actions{gap:5px!important;align-items:center}
+  html body .top-bar .bn-souq,html body .top-bar .bn-pro{font-size:15px!important}
+}
+@media (max-width:400px){
+  html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top{width:34px!important;height:34px!important;min-width:34px!important}
+  html body .top-bar .bn-souq,html body .top-bar .bn-pro{font-size:13.5px!important}
+}
+@media (max-width:380px){
+  html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top{width:32px!important;height:32px!important;min-width:32px!important}
+  html body .top-bar .top-right,html body .top-bar .top-actions{gap:3px!important}
+  html body .top-bar .bn-souq,html body .top-bar .bn-pro{font-size:12.5px!important}
+}
+@media (max-width:899px){
+  html body .top-bar .top-actions #wishlistBtn.top-action-btn{height:36px!important;min-height:0!important;max-height:36px!important;width:36px!important;line-height:1!important;align-self:center!important}
+}
+@media (max-width:400px){html body .top-bar .top-actions #wishlistBtn.top-action-btn{height:34px!important;max-height:34px!important;width:34px!important}}
+@media (max-width:380px){html body .top-bar .top-actions #wishlistBtn.top-action-btn{height:32px!important;max-height:32px!important;width:32px!important}}
+@media (max-width:899px){html body .top-bar .search-container{margin-top:40px!important}}
+@media (max-width:400px){html body .top-bar .search-container{margin-top:36px!important}}
