@@ -665,3 +665,9 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html[dir="ltr"] body .top-bar .brand-name .main .bn-souq{gap:5px}
 }
 @media (max-width:400px){html[dir="ltr"] body .top-bar .brand-name .main .bn-souq::after{display:none}html[dir="ltr"] body .top-bar .brand-name .main{gap:4px!important}}
+
+/* أداء الموبايل: بلاش blur على الهيدر الثابت والبار السفلي وخانة البحث، وبلاش أنيميشن أيقونات لا نهائي */
+@media (max-width:899px){
+  html body .top-bar,html body .bottom-nav,html body .search-wrapper,html body .top-bar .search-wrapper{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  #wishlistBtn.has-items i,#cartWidgetTop.has-items>i,.nav-item.has-items>i{animation:none!important}
+}
