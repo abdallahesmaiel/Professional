@@ -499,3 +499,22 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html body .top-bar .bn-pro{font-size:12px}
   html body .top-bar .bn-souq{font-size:14px}
 }
+
+/* اللوجو دايرة أكبر في منتصف البار، ونصفها السفلي بارز تحت صف الأسماء (الموبايل) */
+@media (max-width:899px){
+  html body .top-bar .top-container::after{content:'';position:absolute;left:0;right:0;top:49px;height:1px;background:rgba(201,169,110,.3);pointer-events:none}
+  html body .top-bar .logo-area{top:17px!important;z-index:3}
+  html body .top-bar .logo-img{width:64px!important;height:64px!important;border:3px solid var(--accent)!important;background:#12213f!important;box-shadow:0 6px 16px rgba(0,0,0,.45)!important}
+  html body .top-bar .search-container{margin-top:32px!important}
+}
+@media (max-width:400px){
+  html body .top-bar .logo-img{width:58px!important;height:58px!important}
+  html body .top-bar .logo-area{top:20px!important}
+  html body .top-bar .search-container{margin-top:28px!important}
+}
+@media (max-width:380px){
+  html body .top-bar .logo-img{width:54px!important;height:54px!important}
+  html body .top-bar .top-actions{gap:4px!important}
+  html body .top-bar .top-action-btn{width:34px!important}
+  html body .top-bar .cart-widget-top{padding:0 7px!important}
+}
