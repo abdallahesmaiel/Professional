@@ -659,3 +659,9 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
 }
 @media (max-width:400px){html body .top-bar{--sx-b:32px;--sx-rowc:23px}}
 @media (max-width:380px){html body .top-bar{--sx-b:30px;--sx-rowc:22px}}
+@media (max-width:899px){
+  html[dir="ltr"] body .top-bar .brand-name .main .bn-souq,html[dir="ltr"] body .top-bar .brand-name .main .bn-pro{text-transform:none!important;letter-spacing:.2px!important}
+  html[dir="ltr"] body .top-bar .brand-name .main{gap:5px!important}
+  html[dir="ltr"] body .top-bar .brand-name .main .bn-souq{gap:5px}
+}
+@media (max-width:400px){html[dir="ltr"] body .top-bar .brand-name .main .bn-souq::after{display:none}html[dir="ltr"] body .top-bar .brand-name .main{gap:4px!important}}
