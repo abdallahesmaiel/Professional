@@ -605,3 +605,20 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
 @media (max-width:899px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:13px!important}}
 @media (max-width:400px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12px!important}}
 @media (max-width:380px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:11.5px!important}}
+
+/* v6: دايرة واحدة، اللوجو يملاها، ملامسة لحافة البار العلوية، زر اللغة على نفس محور الأزرار */
+@media (max-width:899px){
+  html body .top-bar{--sx-rowc:25px}
+  html body .top-bar .logo-area{top:0!important;background:none!important;box-shadow:0 6px 14px rgba(0,0,0,.4)!important;border:2px solid var(--accent)!important;overflow:hidden!important;padding:0!important}
+  html body .top-bar .logo-img{width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;background:#12213f!important;overflow:hidden}
+  html body .top-bar .logo-img img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%}
+  html body .top-bar .search-container{margin-top:43px!important}
+}
+@media (max-width:400px){
+  html body .top-bar{--sx-rowc:24px}
+  html body .top-bar .search-container{margin-top:38px!important}
+}
+@media (max-width:380px){
+  html body .top-bar{--sx-rowc:23px}
+  html body .top-bar .search-container{margin-top:33px!important}
+}
