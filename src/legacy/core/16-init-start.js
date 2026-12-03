@@ -136,3 +136,20 @@ init();
   new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
   sync();
 })();
+
+// ===== Header: logo tab shrinks into the bar while scrolling =====
+(function() {
+  const root = document.documentElement;
+  let scrolled = false, ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (!scrolled && y > 50) scrolled = true;
+    else if (scrolled && y < 12) scrolled = false;
+    root.classList.toggle('sx-scrolled', scrolled);
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
