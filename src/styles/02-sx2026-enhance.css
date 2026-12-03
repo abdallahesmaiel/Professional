@@ -565,3 +565,21 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
 @media (max-width:380px){html body .top-bar .top-actions #wishlistBtn.top-action-btn{height:32px!important;max-height:32px!important;width:32px!important}}
 @media (max-width:899px){html body .top-bar .search-container{margin-top:40px!important}}
 @media (max-width:400px){html body .top-bar .search-container{margin-top:36px!important}}
+/* تخطيط جديد: "سوق بروفيشنال" يمين اللوجو، زر اللغة شمال اللوجو */
+@media (max-width:899px){
+  html body .top-bar .brand-name{display:flex!important;position:absolute!important;left:calc(50% + var(--sx-r) + var(--sx-gap))!important;right:auto!important;top:var(--sx-rowc)!important;transform:translateY(-50%)!important;margin:0!important;z-index:2}
+  html body .top-bar .brand-name .main{display:flex!important;direction:rtl;gap:5px;align-items:center}
+  html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{position:static!important;transform:none!important;top:auto!important;left:auto!important;right:auto!important;font-size:15px!important;color:#E8CE8F!important;-webkit-text-fill-color:#E8CE8F!important}
+  html body .top-bar .brand-name .main .bn-souq{color:#fff!important;-webkit-text-fill-color:#fff!important}
+  html body .top-bar .top-actions .lang-switcher{position:absolute!important;right:calc(50% + var(--sx-r) + var(--sx-gap))!important;left:auto!important;top:var(--sx-rowc)!important;transform:translateY(-50%)!important;margin:0!important;display:flex!important}
+  html body .top-bar .top-right{margin-inline-start:auto!important}
+}
+@media (max-width:400px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:13px!important}}
+@media (max-width:380px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12px!important}}
+@media (max-width:899px){
+  html body .top-bar .top-actions .lang-switcher{padding:2px!important;gap:2px!important;height:auto!important;border-radius:10px!important}
+  html body .top-bar .top-actions .lang-switcher .lang-btn{min-width:0!important;width:auto!important;height:28px!important;padding:0 8px!important;font-size:12px!important;line-height:28px!important;border-radius:8px!important}
+  html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:14px!important}
+}
+@media (max-width:400px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12.5px!important}html body .top-bar .brand-name .main{gap:4px}}
+@media (max-width:380px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12px!important}html body .top-bar .top-actions .lang-switcher .lang-btn{padding:0 6px!important;font-size:11px!important}}
