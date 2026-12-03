@@ -450,16 +450,20 @@ function switchPage(p, options = {}) {
     document.querySelector('.nav-item[data-page="cart"]')?.classList.add('active');
     document.querySelector('.menu-item[data-page="cart"]')?.classList.add('active');
     renderCartPage();
+    const __ordSigCart = (typeof myOrders !== 'undefined' && myOrders) ? JSON.stringify(myOrders) : '';
     refreshOrdersStatus().then(() => {
-      if ($('#cartPage')?.classList.contains('active-page')) renderCartPage();
+      const __ordSigNow = (typeof myOrders !== 'undefined' && myOrders) ? JSON.stringify(myOrders) : '';
+      if (__ordSigNow !== __ordSigCart && $('#cartPage')?.classList.contains('active-page')) renderCartPage();
     }).catch(() => {});
   } else if (p === 'returns') {
     $('#returnsPage')?.classList.add('active-page');
     document.querySelector('.nav-item[data-page="returns"]')?.classList.add('active');
     document.querySelector('.menu-item[data-page="returns"]')?.classList.add('active');
     renderReturnsPage();
+    const __ordSigRet = (typeof myOrders !== 'undefined' && myOrders) ? JSON.stringify(myOrders) : '';
     refreshOrdersStatus().then(() => {
-      if ($('#returnsPage')?.classList.contains('active-page')) renderReturnsPage();
+      const __ordSigNow = (typeof myOrders !== 'undefined' && myOrders) ? JSON.stringify(myOrders) : '';
+      if (__ordSigNow !== __ordSigRet && $('#returnsPage')?.classList.contains('active-page')) renderReturnsPage();
     }).catch(() => {});
   } else if (p === 'deals') {
     $('#dealsPage')?.classList.add('active-page');

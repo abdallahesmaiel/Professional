@@ -66,7 +66,7 @@
         });
       });
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    if (!(window.matchMedia && window.matchMedia('(max-width:899px)').matches)) mo.observe(document.body, { childList: true, subtree: true });
   }
 
   function init() {

@@ -27,16 +27,17 @@ function reveal(){
 }
 /* Watch DOM for dynamically rendered cards / cart items */
 var mo=new MutationObserver(function(){clearTimeout(mo.t);mo.t=setTimeout(reveal,120)});
-mo.observe(document.body,{childList:true,subtree:true});
+if(!(window.matchMedia&&window.matchMedia('(max-width:899px)').matches))mo.observe(document.body,{childList:true,subtree:true});
 reveal();
 /* Cart badge bump when count changes */
 var last=null;
 setInterval(function(){
+  if(document.hidden)return;
   var c=document.getElementById('cartCountTop');if(!c)return;
   var v=c.textContent;
   if(last!==null&&v!==last){var w=document.getElementById('cartWidgetTop');if(w){w.classList.remove('lux-bump');void w.offsetWidth;w.classList.add('lux-bump')}}
   last=v;
-},700);
+},1200);
 /* Always-visible zoom-friendly header colour */
 var m=document.querySelector('meta[name=theme-color]');if(m&&!document.documentElement.classList.contains('sx-dark'))m.content='#1A0F07';
 })();
