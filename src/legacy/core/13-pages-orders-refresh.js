@@ -91,7 +91,8 @@ function loadLogo() {
   try {
     loadSettingCached('settings/logo', 60 * 60 * 1000, d => {
       const l = $('#logoDisplay');
-      if (d && l) {
+      // الهيدر بيستخدم اللوجو الجديد من المشروع دايما، فمفيش استبدال من إعدادات الأدمن
+      if (false && d && l) {
         let u = d.url ? getThumbnailUrl(d.url, 100) : (d.base64 || '');
         if (u) {
           l.innerHTML = `<img src="${u}" alt="Logo" style="width:100%;height:auto;object-fit:contain;" loading="lazy">`;
