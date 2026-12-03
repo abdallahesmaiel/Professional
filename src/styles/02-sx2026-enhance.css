@@ -583,3 +583,25 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
 }
 @media (max-width:400px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12.5px!important}html body .top-bar .brand-name .main{gap:4px}}
 @media (max-width:380px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12px!important}html body .top-bar .top-actions .lang-switcher .lang-btn{padding:0 6px!important;font-size:11px!important}}
+
+/* لسان دائري للوجو معلّق تحت البار + زر اللغة بنفس شكل باقي الأزرار */
+@media (max-width:899px){
+  html body .top-bar{--sx-r:42px;--sx-gap:8px;--sx-d:84px;--sx-b:36px}
+  html body .top-bar .logo-area{top:calc(49px - var(--sx-d)/2)!important;width:var(--sx-d)!important;height:var(--sx-d)!important;border-radius:50%!important;background:linear-gradient(160deg,#3a2212,#24150a)!important;border:2px solid rgba(231,207,152,.55)!important;box-shadow:0 8px 18px rgba(0,0,0,.4),0 0 0 4px rgba(26,15,7,.9)!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible}
+  html body .top-bar .logo-img{width:calc(var(--sx-d) - 16px)!important;height:calc(var(--sx-d) - 16px)!important;border:2px solid var(--accent)!important;box-shadow:none!important}
+  html body .top-bar .search-container{margin-top:56px!important}
+  html body .top-bar .top-actions .lang-switcher{width:var(--sx-b)!important;height:var(--sx-b)!important;padding:0!important;gap:0!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(231,207,152,.3)!important;overflow:hidden;align-items:center;justify-content:center;box-sizing:border-box}
+  html body .top-bar .top-actions .lang-switcher .lang-btn.active{display:none!important}
+  html body .top-bar .top-actions .lang-switcher .lang-btn:not(.active){display:flex!important;align-items:center;justify-content:center;width:100%!important;height:100%!important;padding:0!important;margin:0!important;background:transparent!important;color:#E7CF98!important;box-shadow:none!important;font-size:12px!important;font-weight:700!important;line-height:1!important;border-radius:0!important}
+}
+@media (max-width:400px){
+  html body .top-bar{--sx-r:38px;--sx-d:76px;--sx-b:34px}
+  html body .top-bar .search-container{margin-top:52px!important}
+}
+@media (max-width:380px){
+  html body .top-bar{--sx-r:34px;--sx-d:68px;--sx-b:32px;--sx-gap:7px}
+  html body .top-bar .search-container{margin-top:48px!important}
+}
+@media (max-width:899px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:13px!important}}
+@media (max-width:400px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:12px!important}}
+@media (max-width:380px){html body .top-bar .brand-name .main .bn-souq,html body .top-bar .brand-name .main .bn-pro{font-size:11.5px!important}}
