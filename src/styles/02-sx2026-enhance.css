@@ -699,3 +699,14 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html body .top-bar .search-wrapper{background-color:var(--sx-sw-bg,rgb(255,255,255))!important}
   html.sx-dark body .top-bar .search-wrapper{background-color:rgb(27,17,10)!important}
 }
+
+/* v9: الأزرار الأربعة بنفس المقاس بالظبط حتى على اللمس (pointer:coarse كانت بتفرض min-height:44px على زر القائمة فيطلع بيضاوي) */
+@media (max-width:899px){
+  html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top,html body .top-bar .top-actions .lang-switcher,html body .top-bar .top-actions .top-action-btn{
+    width:var(--sx-b)!important;height:var(--sx-b)!important;
+    min-width:var(--sx-b)!important;min-height:var(--sx-b)!important;
+    max-width:var(--sx-b)!important;max-height:var(--sx-b)!important;
+    flex:0 0 var(--sx-b)!important;aspect-ratio:1/1!important;box-sizing:border-box!important;align-self:center!important;
+  }
+  html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top{display:flex!important;align-items:center;justify-content:center;border-radius:50%!important}
+}
