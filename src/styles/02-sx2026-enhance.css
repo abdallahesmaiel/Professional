@@ -710,3 +710,30 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   }
   html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top{display:flex!important;align-items:center;justify-content:center;border-radius:50%!important}
 }
+
+/* v10: درج السلة (سلتي): أزرار مش بتتضغط، صف إجراءات مرتب، شريط شحن واضح */
+html body .mk-drawer{width:min(420px,100%)}
+html body .mk-dh{padding:14px 16px;font-size:17px}
+html body .mk-dh button{flex:0 0 38px;width:38px;height:38px;min-width:38px;min-height:38px}
+html body .mk-db{padding:6px 14px}
+html body .mk-it{align-items:flex-start;gap:12px;padding:14px 0}
+html body .mk-it img{flex:0 0 76px;width:76px;height:76px;border-radius:12px}
+html body .mk-it .n{font-size:14px;line-height:1.45}
+html body .mk-it .p{font-size:14px;margin-top:2px}
+html body .mk-q{display:inline-flex;align-items:center;gap:10px;margin-top:8px;background:var(--milk,#faf5ee);border-radius:12px;padding:3px}
+html body .mk-q button{flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;border-radius:10px;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+html body .mk-q b{min-width:22px;text-align:center;font-size:15px}
+html body .mk-ia{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+html body .mk-ia .mk-lnk{flex:0 0 auto;width:auto;min-width:0;height:34px;min-height:34px;padding:0 14px;border:1px solid rgba(201,151,43,.45);border-radius:999px;background:#fffaf2;color:#8a5a1f;font:700 12.5px Cairo,sans-serif;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+html body .mk-ia .mk-lnk.mk-rm{color:#b3321f;border-color:rgba(179,50,31,.35);background:#fff6f4}
+html body .mk-df{padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+html body .mk-fs{font-size:13px;font-weight:700;margin-bottom:8px;color:#6b4423}
+html body .mk-fs.ok{color:#2e7d32}
+html body .mk-fsb{height:8px;background:#eadfcb;border-radius:999px;overflow:hidden;margin-bottom:4px}
+html body .mk-fsb i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#c9972b,#e7cf98)}
+html.sx-dark body .mk-q{background:#3A2A1C}
+html.sx-dark body .mk-q button{background:#2A1C12!important;color:#E8CE8F!important;border-color:rgba(201,169,110,.35)!important}
+html.sx-dark body .mk-ia .mk-lnk{background:#2A1C12!important;color:#E8CE8F!important;border-color:rgba(201,169,110,.4)!important}
+html.sx-dark body .mk-ia .mk-lnk.mk-rm{color:#ff9d8e!important;border-color:rgba(255,157,142,.4)!important}
+html.sx-dark body .mk-fs{color:#E8CE8F}
+html.sx-dark body .mk-fsb{background:#3A2A1C}
