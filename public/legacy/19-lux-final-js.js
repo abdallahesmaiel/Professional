@@ -20,6 +20,7 @@ var io='IntersectionObserver' in window?new IntersectionObserver(function(en){
 },{threshold:.08}):null;
 function reveal(){
   if(!io)return;
+  if(window.matchMedia&&window.matchMedia('(max-width:899px)').matches)return;
   document.querySelectorAll('.trust-item,.promo-slide,.review-summary,.returns-empty-state,.cart-item,.search-results-heading').forEach(function(el){
     if(!el.__lux){el.__lux=1;el.classList.add('lux-reveal');io.observe(el)}
   });

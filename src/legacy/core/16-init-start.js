@@ -140,12 +140,15 @@ init();
 // ===== Header: logo tab shrinks into the bar while scrolling =====
 (function() {
   const root = document.documentElement;
-  let scrolled = false, ticking = false;
+  let scrolled = false, ticking = false, lastY = window.scrollY || 0, upDist = 0;
   const update = () => {
     ticking = false;
     const y = window.scrollY || window.pageYOffset || 0;
-    if (!scrolled && y > 50) scrolled = true;
-    else if (scrolled && y < 12) scrolled = false;
+    const dy = y - lastY;
+    lastY = y;
+    if (dy < 0) upDist += -dy; else if (dy > 0) upDist = 0;
+    if (!scrolled && y > 50 && dy > 0) scrolled = true;
+    else if (scrolled && (y < 12 || upDist >= 6)) { scrolled = false; upDist = 0; }
     root.classList.toggle('sx-scrolled', scrolled);
   };
   window.addEventListener('scroll', () => {

@@ -31,6 +31,7 @@
   var revealObserver = null;
   function setupReveal() {
     if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(max-width:899px)').matches) return; /* موبايل: بلاش أنيميشن ظهور الكروت، أخف */
     revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) {

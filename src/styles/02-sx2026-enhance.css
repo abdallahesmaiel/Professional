@@ -665,3 +665,25 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html[dir="ltr"] body .top-bar .brand-name .main .bn-souq{gap:5px}
 }
 @media (max-width:400px){html[dir="ltr"] body .top-bar .brand-name .main .bn-souq::after{display:none}html[dir="ltr"] body .top-bar .brand-name .main{gap:4px!important}}
+
+/* v8: أخف على الموبايل: بلاش fade للصفحات وظهور الكروت، والهيدر يرد فورا */
+@media (max-width:899px){
+  html{overflow-anchor:none}
+  html body .page,html body .page.active-page{animation:none!important}
+  html body .sx-reveal,html body .lux-reveal{opacity:1!important;transform:none!important;transition:none!important}
+  /* أزرار الهيدر: مربعة ثابتة، مش بتتضغط ولا بتتمدد */
+  html body .top-bar .hamburger-btn,html body .top-bar #wishlistBtn,html body .top-bar .cart-widget-top,html body .top-bar .top-actions .lang-switcher{flex:0 0 var(--sx-b)!important;aspect-ratio:1/1;box-sizing:border-box!important;align-self:center!important;padding:0!important;line-height:1!important;overflow:visible}
+  html body .top-bar .top-actions .lang-switcher{overflow:hidden}
+  html body .top-bar .hamburger-btn{display:flex!important;align-items:center;justify-content:center}
+  /* الاسم: مساحة واضحة من زر القائمة، ومبيتعداش الحد */
+  html body .top-bar .brand-name{max-width:calc(100vw - 50% - var(--sx-r) - var(--sx-gap) - var(--sx-b) - 24px)!important;overflow:hidden}
+  html[dir="ltr"] body .top-bar .brand-name{max-width:calc(100vw - 50% - var(--sx-r) - var(--sx-gap) - var(--sx-b) - 24px)!important}
+  /* رجوع اللوجو للحجم الكبير بسرعة */
+  html body .top-bar .logo-area,html body .top-bar .logo-img{transition:width .18s ease,height .18s ease,top .18s ease,box-shadow .18s ease!important}
+  html body .top-bar .search-container{transition:margin-top .18s ease!important}
+  html body .top-bar .brand-name,html body .top-bar .top-actions .lang-switcher{transition:left .18s ease,right .18s ease!important}
+}
+@media (max-width:400px){
+  html body .top-bar .brand-name .main .bn-souq::after{display:none!important}
+  html body .top-bar .brand-name .main{gap:5px!important}
+}
