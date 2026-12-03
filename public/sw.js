@@ -83,7 +83,7 @@ try {
    ============================================================ */
 
 const CACHE_NAME =
-  'professional-store-pwa-v5';
+  'professional-store-pwa-v6';
 
 const CORE = [
   './',
@@ -324,6 +324,60 @@ self.addEventListener('fetch', event => {
               );
 
             });
+
+        })
+
+    );
+
+    return;
+  }
+
+
+  /* ----------------------------------------------------------
+     manifest + app icons: Network First (so a new icon is never
+     stuck behind an old cached copy)
+     ---------------------------------------------------------- */
+
+  if (
+    /\/(manifest\.json|icon-[\w-]+\.png|favicon-32\.png|apple-touch-icon\.png)$/
+      .test(url.pathname)
+  ) {
+
+    event.respondWith(
+
+      fetch(
+        event.request,
+        {
+          cache: 'no-store'
+        }
+      )
+
+        .then(response => {
+
+          if (
+            response &&
+            response.ok
+          ) {
+
+            const copy =
+              response.clone();
+
+            caches
+              .open(CACHE_NAME)
+              .then(cache => cache.put(event.request, copy))
+              .catch(() => {});
+
+          }
+
+          return response;
+
+        })
+
+        .catch(() => {
+
+          return caches
+            .match(event.request)
+            .then(cached => cached || new Response('Offline', { status: 503 }));
 
         })
 
