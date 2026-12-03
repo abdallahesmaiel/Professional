@@ -622,3 +622,15 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html body .top-bar{--sx-rowc:23px}
   html body .top-bar .search-container{margin-top:33px!important}
 }
+
+/* وضع الإنجليزي (LTR): نفس التخطيط معكوس، الاسم شمال اللوجو وزر اللغة يمينه */
+@media (max-width:899px){
+  html[dir="ltr"] body .top-bar .brand-name{left:auto!important;right:calc(50% + var(--sx-r) + var(--sx-gap))!important}
+  html[dir="ltr"] body .top-bar .brand-name .main{direction:ltr!important}
+  html[dir="ltr"] body .top-bar .brand-name .main .bn-souq{order:1}
+  html[dir="ltr"] body .top-bar .brand-name .main .bn-pro{order:2}
+  html[dir="ltr"] body .top-bar .top-actions .lang-switcher{right:auto!important;left:calc(50% + var(--sx-r) + var(--sx-gap))!important}
+}
+@media (max-width:899px){html[dir="ltr"] body .top-bar .brand-name .main .bn-souq,html[dir="ltr"] body .top-bar .brand-name .main .bn-pro{font-size:12.5px!important}html[dir="ltr"] body .top-bar .brand-name .main{gap:4px}}
+@media (max-width:400px){html[dir="ltr"] body .top-bar .brand-name .main .bn-souq,html[dir="ltr"] body .top-bar .brand-name .main .bn-pro{font-size:11.5px!important}}
+@media (max-width:380px){html[dir="ltr"] body .top-bar .brand-name .main .bn-souq,html[dir="ltr"] body .top-bar .brand-name .main .bn-pro{font-size:10.5px!important}}
