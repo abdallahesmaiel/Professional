@@ -737,3 +737,22 @@ html.sx-dark body .mk-ia .mk-lnk{background:#2A1C12!important;color:#E8CE8F!impo
 html.sx-dark body .mk-ia .mk-lnk.mk-rm{color:#ff9d8e!important;border-color:rgba(255,157,142,.4)!important}
 html.sx-dark body .mk-fs{color:#E8CE8F}
 html.sx-dark body .mk-fsb{background:#3A2A1C}
+
+/* v11 (موبايل): بانر التثبيت أصغر ويختفي لوحده، الإشعارات مضغوطة، وصفحة السلة فيها مساحة تحت */
+@media (max-width:899px){
+  html body #mkInstall{left:auto;right:auto;margin:0;width:max-content;max-width:calc(100% - 24px);padding:6px 8px 6px 12px;border-radius:999px;gap:6px;font:700 12px Cairo,sans-serif;opacity:.96;animation:sxInstallOut .4s ease 9s forwards}
+  html body #mkInstall button{padding:6px 12px;font-size:12px;border-radius:999px;min-height:0;min-width:0}
+  html body #mkInstall [data-x]{padding:6px 8px}
+  @keyframes sxInstallOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+  html body .notification-center{top:8px;gap:6px;width:calc(100% - 20px);pointer-events:none}
+  html body .notification{padding:8px 12px;gap:10px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  html body .notification:nth-last-child(n+3){display:none}
+  html body.mk-dock-on #cartPage{padding-bottom:calc(var(--nav-h,72px) + 120px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (max-width:899px){
+  html body .notification-icon{width:28px;height:28px;font-size:14px}
+  html body .notification .notification-message{font-size:13px;line-height:1.35;margin:0}
+  html body .notification.success .notification-title,html body .notification.info .notification-title{display:none}
+  html body .notification .notification-close{padding:4px;min-width:0;min-height:0}
+  html body .notification{align-items:center}
+}
