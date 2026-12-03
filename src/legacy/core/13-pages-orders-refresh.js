@@ -116,7 +116,7 @@ function setupLanguage() {
         const mainEl = document.querySelector('.brand-name .main');
         const subEl = document.querySelector('.brand-name .sub');
         const subEnEl = document.querySelector('.brand-name .sub-en');
-        if (mainEl) mainEl.innerHTML = 'Professional Souq <span class="highlight">✦</span>';
+        if (mainEl) mainEl.innerHTML = '<span class="bn-pro">Professional</span> <span class="bn-souq">Souq</span> <span class="highlight">✦</span>';
         if (subEl) subEl.textContent = 'Premium Store';
         if (subEnEl) subEnEl.textContent = 'سوق بروفيشنال • تنوع • جودة';
       } else {
@@ -125,7 +125,7 @@ function setupLanguage() {
         const mainEl = document.querySelector('.brand-name .main');
         const subEl = document.querySelector('.brand-name .sub');
         const subEnEl = document.querySelector('.brand-name .sub-en');
-        if (mainEl) mainEl.innerHTML = 'سوق بروفيشنال <span class="highlight">✦</span>';
+        if (mainEl) mainEl.innerHTML = '<span class="bn-souq">سوق</span> <span class="bn-pro">بروفيشنال</span> <span class="highlight">✦</span>';
         if (subEl) subEl.textContent = 'Professional Souq';
         if (subEnEl) subEnEl.textContent = 'Premium • Quality • Luxury';
       }

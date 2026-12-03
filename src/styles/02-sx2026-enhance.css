@@ -473,3 +473,29 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   .flash-sale .label,.countdown .label{font-size:9px!important}
   .card small{font-size:11px!important}
 }
+
+/* الهيدر على الموبايل: القائمة + "سوق" على اليمين، اللوجو في المنتصف، "بروفيشنال" + المفضلة + السلة على اليسار */
+@media (max-width:899px){
+  html body .top-bar .top-container{position:relative}
+  html body .top-bar .top-left,html body .top-bar .brand-name,html body .top-bar .brand-name .main{display:contents!important}
+  html body .top-bar .brand-name .sub,html body .top-bar .brand-name .sub-en,html body .top-bar .brand-name .highlight{display:none!important}
+  html body .top-bar .hamburger-btn{order:1!important}
+  html body .top-bar .bn-souq{order:2!important;font-size:17px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;white-space:nowrap}
+  html body .top-bar .bn-pro{order:3!important;margin-inline-start:auto!important;font-size:15px;font-weight:900;color:#E8CE8F!important;-webkit-text-fill-color:#E8CE8F!important;white-space:nowrap}
+  html body .top-bar .top-right{order:4!important;margin-inline-start:0!important}
+  html body .top-bar .search-container{order:5!important}
+  html body .top-bar .logo-area{position:absolute!important;left:50%!important;top:9px;transform:translateX(-50%)!important;margin:0!important;z-index:2}
+}
+@media (max-width:400px){
+  html body .top-bar .bn-souq{font-size:15px}
+  html body .top-bar .bn-pro{font-size:13px}
+  html body .top-bar .top-container{gap:8px 6px}
+}
+@media (max-width:899px){
+  html body .top-bar .cart-widget-top{position:relative;padding:0 9px!important;min-width:0;width:auto!important;gap:0!important}
+  html body .top-bar .cart-widget-top .cart-count-badge-top{position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;line-height:18px;font-size:11px;padding:0 4px;border-radius:99px;margin:0}
+}
+@media (max-width:380px){
+  html body .top-bar .bn-pro{font-size:12px}
+  html body .top-bar .bn-souq{font-size:14px}
+}
