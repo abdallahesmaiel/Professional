@@ -671,3 +671,10 @@ html body.mk-dock-on #mkInstall{bottom:calc(var(--nav-h,72px) + 154px + env(safe
   html body .top-bar,html body .bottom-nav,html body .search-wrapper,html body .top-bar .search-wrapper{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   #wishlistBtn.has-items i,#cartWidgetTop.has-items>i,.nav-item.has-items>i{animation:none!important}
 }
+@media (max-width:899px){
+  html:not(.sx-dark) body .bottom-nav{background-color:rgb(255,252,247)!important}
+  html.sx-dark body .bottom-nav{background-color:rgb(30,19,11)!important}
+  html:not(.sx-dark) body .top-bar{background:linear-gradient(135deg,#1A0F07,#3A2212)!important}
+  html body .top-bar .search-wrapper{background-color:var(--sx-sw-bg,rgb(255,255,255))!important}
+  html.sx-dark body .top-bar .search-wrapper{background-color:rgb(27,17,10)!important}
+}
