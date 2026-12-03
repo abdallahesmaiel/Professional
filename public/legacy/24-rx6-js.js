@@ -16,7 +16,15 @@ safe(function(){
     var b=document.getElementById(id);if(b)new MutationObserver(pos).observe(b,{attributes:true,attributeFilter:['hidden']});
   });
   ['searchInput','searchPageInput'].forEach(function(id){var i=document.getElementById(id);if(i){i.addEventListener('focus',pos);i.addEventListener('input',pos)}});
-  addEventListener('resize',pos);addEventListener('scroll',pos,{passive:true});pos();
+  addEventListener('resize',pos);
+  /* السكرول: حدّث الموضع مرة في الفريم، وبس لما قائمة الاقتراحات مفتوحة (كان بيقيس الصفحة في كل حدث سكرول) */
+  var pt=false;
+  addEventListener('scroll',function(){
+    if(pt)return;
+    var a=document.getElementById('searchSuggestions'),b=document.getElementById('searchPageSuggestions');
+    if((!a||a.hidden)&&(!b||b.hidden))return;
+    pt=true;requestAnimationFrame(function(){pt=false;pos()});
+  },{passive:true});pos();
 });
 
 /* 2) أدوات العرض: كثافة الشبكة + طي التصفية */
