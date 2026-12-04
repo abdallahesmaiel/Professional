@@ -776,3 +776,28 @@ html body .mk-toast{
 html.sx-dark body .mk-toast{background:#1a0f07!important;color:#F5EBDA!important;border:1px solid rgba(231,207,152,.6)!important}
 @keyframes sxToastIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 html body .mk-toast{transform:translateX(-50%);animation:sxToastIn .25s ease both}
+
+/* v14: أيقونات بتتحرك بخفة (transform/opacity بس، من غير blur أو filter) */
+@keyframes sxBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.22)}28%{transform:scale(1)}42%{transform:scale(1.14)}56%{transform:scale(1)}}
+@keyframes sxBolt{0%,86%,100%{transform:scale(1) rotate(0)}90%{transform:scale(1.25) rotate(-12deg)}95%{transform:scale(1.1) rotate(8deg)}}
+@keyframes sxDrive{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
+@keyframes sxRing{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.55);opacity:0}}
+@keyframes sxPop{0%{transform:scale(1)}35%{transform:scale(1.45)}65%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes sxBump{0%{transform:scale(1)}30%{transform:scale(1.4) rotate(-8deg)}60%{transform:scale(.92) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sxShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(13deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+/* ضغطة: ردّ فعل فوري */
+html body .nav-item i,html body .menu-item i,html body .top-action-btn i,html body .add-btn i,html body .mk-tile i{transition:transform .14s ease}
+html body .nav-item:active i,html body .menu-item:active i,html body .top-action-btn:active i,html body .add-btn:active i,html body .mk-tile:active i{transform:scale(.78)}
+html body .phone-notification-btn:active i{animation:sxShake .5s ease}
+html body .nav-item.active i{animation:sxPop .45s ease 1}
+/* حركة دايمة على كام أيقونة وهي ظاهرة بس */
+html.sx-alive body .mk-wa{position:fixed}
+html.sx-alive body .mk-wa.sx-idle::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25D366;pointer-events:none;animation:sxRing 2.4s ease-out infinite;will-change:transform,opacity}
+html.sx-alive body .mk-hot.sx-idle i{animation:sxBolt 3.2s ease-in-out infinite}
+html.sx-alive body #wishlistBtn i.sx-idle{animation:sxBeat 2.6s ease-in-out infinite}
+html.sx-alive body .hero li i.fa-truck-fast.sx-idle{animation:sxDrive 3.4s ease-in-out infinite}
+html.sx-alive body .flash-sale-title i.fa-bolt.sx-idle{animation:sxBolt 2.8s ease-in-out infinite}
+html body .wishlist-btn.active i{animation:sxPop .5s ease 1}
+html body i.sx-pop{animation:sxPop .5s ease 1!important}
+html body .sx-bump{animation:sxBump .55s ease 1!important}
+@media (prefers-reduced-motion:reduce){html body *,html body *::after{animation:none!important}}
