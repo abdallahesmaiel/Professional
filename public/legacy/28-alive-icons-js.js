@@ -43,3 +43,18 @@
     i.addEventListener('animationend',function f(){i.classList.remove('sx-pop');i.removeEventListener('animationend',f)});
   },true);
 })();
+
+/* توفير: الحركات الزخرفية (لمعة اسم المتجر ودوران الهيرو) بتقف أثناء التمرير ولما الهيرو يخرج من الشاشة ولما التاب يتخبى.
+   الشكل وهو ساكن ما بيتغيرش، ومحدش بيحس بيها وهو بيسحب بصباعه. */
+(function(){
+  'use strict';
+  var root=document.documentElement,t=0;
+  function calm(){root.classList.add('sx-calm');clearTimeout(t);t=setTimeout(function(){root.classList.remove('sx-calm')},220)}
+  window.addEventListener('scroll',calm,{passive:true});
+  window.addEventListener('touchmove',calm,{passive:true});
+  document.addEventListener('visibilitychange',function(){root.classList.toggle('sx-calm',document.hidden)});
+  if('IntersectionObserver' in window){
+    var hero=document.querySelector('.hero-banner');
+    if(hero)new IntersectionObserver(function(es){root.classList.toggle('sx-hero-off',!es[0].isIntersecting)}).observe(hero);
+  }
+})();

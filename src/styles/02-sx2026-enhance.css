@@ -801,3 +801,6 @@ html body .wishlist-btn.active i{animation:sxPop .5s ease 1}
 html body i.sx-pop{animation:sxPop .5s ease 1!important}
 html body .sx-bump{animation:sxBump .55s ease 1!important}
 @media (prefers-reduced-motion:reduce){html body *,html body *::after{animation:none!important}}
+
+/* v15: وقف الحركات الزخرفية التقيلة أثناء التمرير وخارج الشاشة (بتجبر المتصفح يرسم من جديد كل فريم) */
+html.sx-calm body .top-bar .brand-name .main,html.sx-calm body .hero-banner::before,html.sx-hero-off body .hero-banner::before{animation-play-state:paused!important}
