@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.jsx';
+import './styles/00-icons.css';
 import './styles/01-souq-base.css';
 import './styles/02-sx2026-enhance.css';
 import './styles/03-dark-v5.css';

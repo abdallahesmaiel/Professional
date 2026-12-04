@@ -4020,10 +4020,6 @@ body .rv-pay-note{border-radius:14px}
 @media(max-width:480px){body .review-summary{grid-template-columns:104px 1fr;gap:12px}body .review-score-number{font-size:36px!important}body .star-picker button{font-size:31px!important;min-width:42px!important}}
 /* ==== lux-fix2-css ==== */
 /* ===== إصلاح الأيقونات: إعادة تثبيت خطوط FontAwesome فوق أي قاعدة خط عامة ===== */
-.fa-solid,.fas,.fa{font-family:"Font Awesome 6 Free"!important;font-weight:900!important}
-.fa-regular,.far{font-family:"Font Awesome 6 Free"!important;font-weight:400!important}
-.fa-brands,.fab{font-family:"Font Awesome 6 Brands"!important;font-weight:400!important}
-.fa-solid,.fa-regular,.fa-brands,.fas,.far,.fab{font-style:normal;font-variant:normal;text-rendering:auto;line-height:1;display:inline-block}
 body .store-social-links a i{display:inline-flex!important;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;font-size:24px!important;color:#fff}
 body .store-social-links a[data-social="phone"] i{background:linear-gradient(135deg,#B8864F,#8B5E3C)}
 body .store-social-links a[data-social="whatsapp"] i{background:linear-gradient(135deg,#25D366,#128C4A)}
