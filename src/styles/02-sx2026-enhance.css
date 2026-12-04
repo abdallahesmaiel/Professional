@@ -810,3 +810,20 @@ html.sx-calm body .mk-track,html.sx-calm body .hero-image,html.sx-calm body .sx-
 
 /* v16: لمسة واحدة تضغط فورا (من غير انتظار تكبير بالضغطتين) على كل الأزرار والروابط */
 html body a,html body button,html body [role=button],html body .nav-item,html body .product-card,html body .mk-card,html body .menu-item,html body label,html body select,html body summary{touch-action:manipulation}
+
+/* v17: نحجز مكان شريط الإعلانات وشريط البحث والأقسام قبل ما الجافاسكربت يرسمهم (كانوا بيزقوا الصفحة 165px بعد ثانيتين). الأرقام نفس الأرتفاعات النهائية على الموبايل. */
+@media (max-width:899px){
+  html body div:has(> .top-bar):not(:has(> .mk-annc))::before{content:"";display:block;height:34px}
+  html body .top-bar:not(:has(.mk-cats)){min-height:173px}
+}
+
+/* v17: مساحة لمس أكبر (44px) بدون أي تغيير في الشكل */
+@media (max-width:899px){
+  #hamburgerBtn,#barcodeSearchCameraBtn,.lang-btn{position:relative}
+  #hamburgerBtn::after,#mkMic::after,#barcodeSearchCameraBtn::after,.lang-btn::after,#wishlistBtn::after,#cartWidgetTop::after,.mk-card .add::after,.wishlist-btn::after{content:"";position:absolute;inset:-7px}
+  .mk-card .add::after,.wishlist-btn::after{inset:-5px}
+}
+
+/* v17: دوران الإضاءة في الهيرو كان بيعيد رسم الشريط كله كل فريم (تقطيع). نرفعه لطبقة خاصة، الشكل ثابت. */
+body .hero-banner{isolation:isolate;transform:translateZ(0)}
+body .hero-banner::before{will-change:transform;transform:translateZ(0)}
