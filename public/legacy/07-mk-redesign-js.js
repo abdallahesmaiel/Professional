@@ -62,7 +62,7 @@ function pushRecent(id){try{var r=recentIds().filter(function(x){return x!==id})
 function stars(p){var a=(p.rating&&p.rating.average)||0;return a>0?'<div class="st">'+'★'.repeat(Math.round(a))+'☆'.repeat(5-Math.round(a))+' <small>('+((p.rating&&p.rating.count)||0)+')</small></div>':''}
 function card(p,deal){
  var d=pct(p),f=fin(p),out=(p.quantity||0)<=0,sold=Math.max(8,Math.min(92,100-Math.min(90,(p.quantity||0)*4)));
- return '<div class="mk-card" data-id="'+esc(p.id)+'">'+(d?'':'')+'<div class="im">'+(d?'<span class="mk-pct">-'+d+'%</span>':'')+(p.image?'<img loading="lazy" decoding="async" src="'+esc(p.image)+'" alt="">':'<i class="fas '+esc(p.icon||'fa-box')+'"></i>')+(out?'':'<button class="add" data-add="'+esc(p.id)+'" aria-label="أضف للسلة">+</button>')+'</div>'+
+ return '<div class="mk-card" data-id="'+esc(p.id)+'">'+(d?'':'')+'<div class="im">'+(d?'<span class="mk-pct">-'+d+'%</span>':'')+(p.image?'<img loading="lazy" decoding="async" src="'+esc(window.__store&&window.__store.thumb?window.__store.thumb(p.image,360):p.image)+'" alt="">':'<i class="fas '+esc(p.icon||'fa-box')+'"></i>')+(out?'':'<button class="add" data-add="'+esc(p.id)+'" aria-label="أضف للسلة">+</button>')+'</div>'+
   '<div class="nm">'+esc(p.name)+'</div>'+stars(p)+'<div class="pr'+(d?' d':'')+'">'+f.toFixed(2)+' ج'+(d?'<s>'+(+p.price).toFixed(2)+'</s>':'')+'</div>'+
   (deal?'<div class="sold"><span style="width:'+sold+'%"></span></div><div class="sl">'+((p.quantity||0)<=5?'🔥 تبقّى '+p.quantity+' فقط':'تم بيع '+sold+'%')+'</div>':'')+'</div>';
 }

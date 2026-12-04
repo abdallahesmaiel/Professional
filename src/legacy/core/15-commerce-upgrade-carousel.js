@@ -328,7 +328,9 @@ function loadPromotionalSlides() {
 
 function getSlideImageUrl(slide) {
   if (slide.image && typeof slide.image === 'string' && slide.image.trim().length > 5) {
-    return slide.image.trim();
+    const u = slide.image.trim();
+    // Cloudinary: serve at the displayed size (about 305 css px), not the 1400-1900 px original.
+    return u.includes('cloudinary.com') && u.includes('/upload/') ? u.replace('/upload/', '/upload/q_auto:good,f_auto,w_800,c_limit/') : u;
   }
   const defaultImages = {
     'ملابس': 'https://via.placeholder.com/800x400/4A2C17/C9A96E?text=👔+عرض+ملابس+فاخرة',
@@ -610,10 +612,9 @@ function renderPromotionalCarousel(force) {
       const img = document.createElement('img');
       img.src = getSlideImageUrl(slide);
       img.alt = slide.title || 'عرض مميز';
-      img.decoding = 'sync';
-      img.loading = 'eager';
+      img.decoding = 'async';
+      img.loading = (r === 1 || copies === 1) ? 'eager' : 'lazy';
       img.draggable = false;
-      if (img.decode) img.decode().catch(() => {});
       img.onerror = function () { this.onerror = null; this.src = 'https://via.placeholder.com/800x400/4A2C17/C9A96E?text=🏪+عرض+مميز'; };
       item.appendChild(img);
       item.addEventListener('click', () => promoOnItemClick(slide));

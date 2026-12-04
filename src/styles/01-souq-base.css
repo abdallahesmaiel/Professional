@@ -972,7 +972,6 @@ body::before {
 .product-img-placeholder {
   font-size: clamp(44px,10vw,60px);
   color: var(--accent);
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
 }
 .discount-badge {
   position: absolute;

@@ -804,3 +804,9 @@ html body .sx-bump{animation:sxBump .55s ease 1!important}
 
 /* v15: وقف الحركات الزخرفية التقيلة أثناء التمرير وخارج الشاشة (بتجبر المتصفح يرسم من جديد كل فريم) */
 html.sx-calm body .top-bar .brand-name .main,html.sx-calm body .hero-banner::before,html.sx-hero-off body .hero-banner::before{animation-play-state:paused!important}
+
+/* v16: نفس الوقف لباقي الحركات الدائمة (الشريط المتحرك، طفو الهيرو، حركات الأيقونات الهادية) */
+html.sx-calm body .mk-track,html.sx-calm body .hero-image,html.sx-calm body .sx-idle,html.sx-calm body .sx-idle i,html.sx-calm body .sx-idle::after,html.sx-hero-off body .hero-image{animation-play-state:paused!important}
+
+/* v16: لمسة واحدة تضغط فورا (من غير انتظار تكبير بالضغطتين) على كل الأزرار والروابط */
+html body a,html body button,html body [role=button],html body .nav-item,html body .product-card,html body .mk-card,html body .menu-item,html body label,html body select,html body summary{touch-action:manipulation}
