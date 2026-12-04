@@ -9,7 +9,7 @@ var CATS=[
  ['عناية طبيعية','عناية طبيعية','fa-leaf','#10b981,#047857'],
  ['ملابس','ملابس','fa-shirt','#ec4899,#9d174d'],
  ['ألعاب وإكسسوارات','ألعاب وإكسسوارات','fa-gamepad','#f59e0b,#b45309']];
-function toast(m){var t=document.createElement('div');t.className='mk-toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.classList.add('out')},2200);setTimeout(function(){t.remove()},2600)}
+function toast(m){var t=document.createElement('div');t.className='mk-toast';t.textContent=m;document.body.appendChild(t);var d=Math.max(2200,Math.min(6500,String(m).length*60));setTimeout(function(){t.classList.add('out')},d);setTimeout(function(){t.remove()},d+400)}
 window.__mkToast=toast;
 function P(){return (window.__store&&window.__store.products)||[]}
 function pct(p){var v=parseFloat(p.discountValue)||0,t=p.discountType;if(!v||t==='none')return 0;
