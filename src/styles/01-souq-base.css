@@ -1762,7 +1762,7 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 img{
-  content-visibility:auto;
+  content-visibility:visible;
 }
 .product-detail-modal{
   overscroll-behavior:contain!important;
