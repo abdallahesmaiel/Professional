@@ -5,7 +5,7 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var fmt=function(n){return (Math.round((n||0)*100)/100).toLocaleString('ar-EG')+' ج'};
 var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML};
 var LS={get:function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var note=function(t,k){try{NotificationSystem[k||'info'](t)}catch(e){}};
+var note=function(t,k){try{NotificationSystem[k||'info'](t)}catch(e){try{window.__mkToast&&window.__mkToast(t)}catch(_){}}};
 var trap=null;
 
 /* ---------- overlay helper (focus trap + Esc + back button) ---------- */
@@ -143,6 +143,22 @@ window.__orderDone=function(o,opts){
 };
 (function(){var ov=document.getElementById('checkoutModalOverlay');if(ov)new MutationObserver(function(){if(!ov.classList.contains('show'))window.__mkWaClosedAt=Date.now()}).observe(ov,{attributes:true,attributeFilter:['class']})})();
 
+/* نسخ نص: clipboard API لو متاح وآمن، وإلا textarea + execCommand (أندرويد WebView وصفحات قديمة) */
+function copyText(text,host){
+  return new Promise(function(res,rej){
+    function fb(){
+      try{
+        var a=document.createElement('textarea');a.value=text;a.setAttribute('readonly','');
+        a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+        (host||document.body).appendChild(a);a.focus();a.select();a.setSelectionRange(0,text.length);
+        var ok=document.execCommand('copy');a.remove();ok?res():rej();
+      }catch(e){rej(e)}
+    }
+    try{
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(res,fb)}else fb();
+    }catch(e){fb()}
+  });
+}
 /* ---------- tracking ---------- */
 var STEPS=[['pending','تم استلام الطلب'],['accepted','تم قبول الطلب'],['processing','جاري التجهيز'],['shipped','تم الشحن'],['delivering','في الطريق إليك'],['delivered','تم التوصيل']];
 function order(id){return C().orders().filter(function(o){return o.orderId===id})[0]}
@@ -153,8 +169,8 @@ function openTrack(id,remote){
   var idx=STEPS.findIndex(function(x){return x[0]===st});
   var tl=bad?'<li class="cur">'+({rejected:'تم رفض الطلب',cancelled:'تم إلغاء الطلب',returned:'تم تسجيل مرتجع'})[st]+'</li>':STEPS.map(function(x,i){return '<li class="'+(i<idx?'done':i===idx?'done cur':'')+'">'+x[1]+'</li>'}).join('');
   var items=(o.items||[]).map(function(i){return '<div style="font-size:12px;padding:3px 0">'+esc(i.name)+' × '+i.quantity+'</div>'}).join('');
-  var ov=openOv('<div class="mk-modal"><div style="display:flex;justify-content:space-between;align-items:center"><b>📦 تتبع الطلب #'+esc(String(id).slice(-8))+'</b><button class="mk-x" data-x aria-label="إغلاق">✕</button></div><ul class="mk-tl">'+tl+'</ul>'+(o.createdAt?'<div style="font-size:12px;color:#888">تاريخ الطلب: '+new Date(o.createdAt).toLocaleString('ar-EG')+'</div>':'')+items+'<button class="mk-btn o" data-copy>🔗 نسخ رابط التتبع</button></div>','mid');
-  ov.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.hasAttribute('data-x'))closeOv();if(t.hasAttribute('data-copy')){var u=location.origin+location.pathname+'?order='+encodeURIComponent(id);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){note('تم نسخ الرابط','success')},function(){note(u,'info')})}});
+  var ov=openOv('<div class="mk-modal"><div style="display:flex;justify-content:space-between;align-items:center"><b>📦 تتبع الطلب #'+esc(String(id).slice(-8))+'</b><button class="mk-x" data-x aria-label="إغلاق">✕</button></div><ul class="mk-tl">'+tl+'</ul>'+(o.createdAt?'<div style="font-size:12px;color:#888">تاريخ الطلب: '+new Date(o.createdAt).toLocaleString('ar-EG')+'</div>':'')+items+'<button class="mk-btn o" data-trk-copy>🔗 نسخ رابط التتبع</button></div>','mid');
+  ov.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.hasAttribute('data-x'))closeOv();if(t.hasAttribute('data-trk-copy')){var u=location.origin+location.pathname+'?order='+encodeURIComponent(id);copyText(u,ov).then(function(){note('تم نسخ الرابط','success')},function(){note('مقدرتش أنسخ تلقائي. الرابط: '+u,'warning')})}});
   if(!remote&&!order(id)){}
 }
 /* ---------- invoice ---------- */

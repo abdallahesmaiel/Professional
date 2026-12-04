@@ -756,3 +756,9 @@ html.sx-dark body .mk-fsb{background:#3A2A1C}
   html body .notification .notification-close{padding:4px;min-width:0;min-height:0}
   html body .notification{align-items:center}
 }
+
+/* v12 (موبايل): شيل تغبيش الخلفية من كل الموقع. كان لسه على الكروت والفلاتر والشرائح والسلة،
+   وده بيخلي السكرول يتأخر عن الصباع على موبايلات أندرويد المتوسطة. الألوان فاضلة نفسها. */
+@media (max-width:899px){
+  html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
