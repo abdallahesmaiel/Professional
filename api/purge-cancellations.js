@@ -22,6 +22,10 @@ async function botToken() {
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET'); res.status(405).json({ ok: false, error: 'method' }); return; }
+  // الحماية: إن ضبطت CRON_SECRET فلا يعمل إلا بترويسة Authorization: Bearer <CRON_SECRET>
+  // (Vercel يضيفها تلقائيًا لمهام الكرون). لو غير مضبوط، الرابط يعمل بلا مفتاح لكنه
+  // لا يقرأ ولا يحذف إلا الصفوف المنتهية مدة صلاحيتها (expiresAt <= now) — لا شيء آخر.
   const secret = String(process.env.CRON_SECRET || '');
   if (secret && String(req.headers.authorization || '') !== 'Bearer ' + secret) {
     res.status(401).json({ ok: false, error: 'unauthorized' }); return;

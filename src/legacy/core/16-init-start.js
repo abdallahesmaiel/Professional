@@ -12,6 +12,21 @@ function startPeriodicRefresh() {
 }
 
 // ============================================================
+// ===== تنظيف إشعارات الإلغاء المنتهية (لوحة التحكم) =====
+// نداء واحد كل ساعة كحد أقصى لكل جهاز، وبدون أي بيانات: الخادم يحذف فقط
+// الصفوف التي انتهت مدة صلاحيتها (expiresAt <= now).
+// ============================================================
+function purgeExpiredCancellationsOnce() {
+  try {
+    const K = 'cancel_purge_at';
+    const last = Number(localStorage.getItem(K) || 0);
+    if (Date.now() - last < 3600000) return;
+    localStorage.setItem(K, String(Date.now()));
+    fetch('/api/purge-cancellations', { cache: 'no-store' }).catch(() => {});
+  } catch (_) {}
+}
+
+// ============================================================
 // ===== Init =====
 // ============================================================
 function init() {
@@ -35,6 +50,7 @@ setupCategoriesAndFilters();
   setupLanguage();
   OrderTimerManager.checkExistingOrders();
   startPeriodicRefresh();
+  purgeExpiredCancellationsOnce();
   refreshOrdersStatus();
   setTimeout(() => { try { setupOrderPhoneNotificationListeners(); } catch (e) {} }, 800);
   loadPromotionalSlides();

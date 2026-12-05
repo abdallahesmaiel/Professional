@@ -67,10 +67,13 @@ module.exports = async function handler(req, res) {
     if (!ok) { res.status(502).json({ ok: false, error: 'write_failed' }); return; }
 
     // 2) إشعار الإلغاء للوحة التحكم. لا يُفشل الإلغاء لو منعته قواعد Firebase بعد.
+    //    محاولتان: لو رفضت القواعد الكتابة، الطلب يبقى ملغيًا والرسالة على واتساب هي الإشعار المضمون.
     let notice = false;
-    try {
-      notice = await dbPatchRoot(token, { ['cancellationNotices/' + orderId]: buildNotice(order, orderId) });
-    } catch (_) { notice = false; }
+    for (let attempt = 0; attempt < 2 && !notice; attempt++) {
+      try { notice = await dbPatchRoot(token, { ['cancellationNotices/' + orderId]: buildNotice(order, orderId) }); }
+      catch (_) { notice = false; }
+    }
+    if (!notice) console.error('cancellation notice not written for', orderId);
 
     res.status(200).json({ ok: true, notice });
   } catch (e) {
