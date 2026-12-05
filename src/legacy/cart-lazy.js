@@ -291,7 +291,20 @@ async function cancelOrder(oid) {
     return; 
   }
   try {
-    if (__ctx.database) {
+    // الإلغاء يمر بالخادم أولاً: يتحقق من رقم العميل، يحذف الطلب، ويُشعر صاحب المتجر على واتساب.
+    let serverOk = false;
+    try {
+      const r = await fetch('/api/cancel-order', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ orderId: oid, phone: String(order.phone || '').replace(/\D/g, '') })
+      });
+      const j = await r.json().catch(() => null);
+      serverOk = !!(r.ok && j && j.ok);
+      if (!serverOk && r.status === 403) { NotificationSystem.error('رقم الهاتف غير مطابق لهذا الطلب'); return; }
+      if (!serverOk && r.status === 409) { NotificationSystem.warning('لا يمكن إلغاء طلب غير معلق'); return; }
+    } catch (_) { serverOk = false; }
+    // لو الخادم غير متاح فقط: الحذف المباشر القديم كما هو.
+    if (!serverOk && __ctx.database) {
       const rm = { ['orders/' + oid]: null };
       [...new Set((order.items || []).map(i => i.vendorId).filter(Boolean))].forEach(v => { rm['vendorOrders/' + v + '/' + oid] = null; });
       await update(ref(__ctx.database), rm);
@@ -522,7 +535,8 @@ async function submitOrderImpl(e) {
           body: JSON.stringify({
             items: __ctx.cartItems.map(i => ({ productId: i.productId, quantity: i.quantity, note: i.note || '' })),
             recipientName: name, address, phone, zone: zoneKey, zoneName: getZoneName(zoneKey),
-            paymentMethod: __ctx.selectedPaymentMethod, couponCode: __ctx.appliedCoupon ? __ctx.appliedCoupon.code : ''
+            paymentMethod: __ctx.selectedPaymentMethod, couponCode: __ctx.appliedCoupon ? __ctx.appliedCoupon.code : '',
+            channel: (window.__mkWaPending ? 'whatsapp' : 'site')
           })
         });
         serverJson = await serverRes.json().catch(() => null);

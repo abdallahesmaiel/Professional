@@ -232,7 +232,8 @@ async function submitWaOrder() {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         items: [{ productId: String(p.id), quantity: qty, note: '' }],
-        recipientName: name, address, phone, zone: zoneKey, zoneName, paymentMethod: 'cod', couponCode: ''
+        recipientName: name, address, phone, zone: zoneKey, zoneName, paymentMethod: 'cod', couponCode: '',
+        channel: 'whatsapp'
       })
     });
     json = await res.json().catch(() => null);

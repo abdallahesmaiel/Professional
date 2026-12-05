@@ -68,6 +68,7 @@ module.exports = async function handler(req, res) {
     const zoneKey = String(b.zone || '').trim();
     const zoneName = String(b.zoneName || '').slice(0, 100);
     const method = String(b.paymentMethod || '').trim();
+    const channel = b.channel === 'whatsapp' ? 'whatsapp' : 'site';
     const couponCode = String(b.couponCode || '').toUpperCase().trim();
     const rawItems = Array.isArray(b.items) ? b.items : [];
     if (!name || name.length > 100 || !address || address.length > 400) throw fail(400, 'bad_fields', 'بيانات الطلب ناقصة');
@@ -173,7 +174,7 @@ module.exports = async function handler(req, res) {
     const order = {
       items, subtotal, deliveryFee, shippingZone: zoneKey, shippingZoneName: zoneName,
       ...(requiresDeposit ? { requiresDeposit: true, depositAmount: Math.min(zoneBase, total), depositPaid: false } : {}),
-      codFee, total, recipientName: name, address, phone, paymentMethod: method,
+      codFee, total, recipientName: name, address, phone, paymentMethod: method, channel,
       coupon: couponCode ? { code: couponCode, discount } : null,
       status: 'pending', createdAt
     };
