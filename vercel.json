@@ -39,6 +39,13 @@
       "continue": true
     },
     {
+      "src": "/version.json",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
       "src": "/robots.txt",
       "dest": "/api/robots"
     },

@@ -83,7 +83,7 @@ try {
    ============================================================ */
 
 const CACHE_NAME =
-  'professional-store-pwa-v6';
+  'professional-store-pwa-v7';
 
 const CORE = [
   './',
@@ -225,6 +225,31 @@ self.addEventListener('fetch', event => {
 
   if (
     url.pathname.endsWith('/sw.js')
+  ) {
+
+    event.respondWith(
+
+      fetch(
+        event.request,
+        {
+          cache: 'no-store'
+        }
+      )
+
+    );
+
+    return;
+  }
+
+
+  /* ----------------------------------------------------------
+     version.json (نسخة الموقع الحالية)
+     Network only: never cached, so the app always compares
+     against the version that is really deployed.
+     ---------------------------------------------------------- */
+
+  if (
+    url.pathname.endsWith('/version.json')
   ) {
 
     event.respondWith(
