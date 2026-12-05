@@ -282,6 +282,21 @@ async function removeOrderManually(oid) {
   renderCartPage();
 }
 
+// رسالة واتساب جاهزة للمتجر عند إلغاء العميل للطلب (الرقم من إعدادات الموقع).
+function buildCancelWhatsAppUrl(order) {
+  const num = String(window.__waNum || '').replace(/[^0-9]/g, '');
+  if (!num) return '';
+  const shortId = String((order && order.orderId) || '').slice(-8);
+  const lines = [
+    'طلب رقم ' + shortId + ' تم إلغاؤه من قبل العميل',
+    '',
+    'الاسم: ' + ((order && order.recipientName) || '—'),
+    'الهاتف: ' + ((order && order.phone) || '—'),
+    'الإجمالي: ' + Number((order && order.total) || 0).toFixed(2) + ' ج'
+  ];
+  return 'https://wa.me/' + num + '?text=' + encodeURIComponent(lines.join('\n'));
+}
+
 async function cancelOrder(oid) {
   if (!await window.proConfirm('هل تريد إلغاء هذا الطلب؟ سيتم حذفه نهائياً')) return;
   const order = __ctx.myOrders.find(o => o.orderId === oid);
@@ -290,6 +305,8 @@ async function cancelOrder(oid) {
     NotificationSystem.warning('لا يمكن إلغاء طلب غير معلق'); 
     return; 
   }
+  // نجهّز رسالة المتجر قبل الحذف لأن بيانات الطلب تُحذف بعده.
+  const waUrl = buildCancelWhatsAppUrl(order);
   try {
     if (__ctx.database) {
       const rm = { ['orders/' + oid]: null };
@@ -301,6 +318,13 @@ async function cancelOrder(oid) {
     saveOrders();
     NotificationSystem.success('✅ تم إلغاء الطلب وحذفه بنجاح');
     renderCartPage();
+    // إشعار المتجر على واتساب: يفتح محادثة برسالة جاهزة، والعميل يضغط إرسال.
+    if (waUrl) {
+      let w = null;
+      try { w = window.open(waUrl, '_blank'); } catch (_) {}
+      if (w) { try { w.opener = null; } catch (_) {} }
+      else { try { window.location.href = waUrl; } catch (_) {} }
+    }
   } catch (e) { 
     NotificationSystem.error('فشل الإلغاء'); 
   }
