@@ -308,7 +308,20 @@ async function cancelOrder(oid) {
   // نجهّز رسالة المتجر قبل الحذف لأن بيانات الطلب تُحذف بعده.
   const waUrl = buildCancelWhatsAppUrl(order);
   try {
-    if (__ctx.database) {
+    // الإلغاء يمر بالخادم أولاً: يتحقق من الرقم، يحذف الطلب ونسخ التجار، ويكتب إشعار إلغاء للوحة التحكم.
+    let serverOk = false;
+    try {
+      const r = await fetch('/api/cancel-order', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ orderId: oid, phone: String(order.phone || '').replace(/\D/g, '') })
+      });
+      const j = await r.json().catch(() => null);
+      serverOk = !!(r.ok && j && j.ok);
+      if (!serverOk && r.status === 403) { NotificationSystem.error('رقم الهاتف غير مطابق لهذا الطلب'); return; }
+      if (!serverOk && r.status === 409) { NotificationSystem.warning('لا يمكن إلغاء طلب غير معلق'); return; }
+    } catch (_) { serverOk = false; }
+    // لو الخادم غير متاح فقط: الحذف المباشر القديم كما هو (بدون إشعار للوحة التحكم).
+    if (!serverOk && __ctx.database) {
       const rm = { ['orders/' + oid]: null };
       [...new Set((order.items || []).map(i => i.vendorId).filter(Boolean))].forEach(v => { rm['vendorOrders/' + v + '/' + oid] = null; });
       await update(ref(__ctx.database), rm);

@@ -81,5 +81,11 @@
     "api/page.js": {
       "includeFiles": "dist/index.html"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/purge-cancellations",
+      "schedule": "0 2 * * *"
+    }
+  ]
 }
