@@ -29,10 +29,38 @@
   };
   const stockOf = (p) => (p.quantity === undefined || p.quantity === null ? 1 : Number(p.quantity));
 
-  const BANDS = {
-    b1: { max: 500, label: 'أقل من ٥٠٠ ج' },
-    b2: { min: 500, max: 1200, label: '٥٠٠ – ١٢٠٠ ج' },
-    b3: { min: 1200, label: 'أكثر من ١٢٠٠ ج' }
+  // شرائح الميزانية لكل قسم، مبنية على أسعار منتجاته الحقيقية.
+  // "أقل من" و"أكثر من" مفتوحة، والمدى مقفول من الطرفين.
+  const BANDS_BY_GROUP = {
+    perfume: [
+      { maxEx: 500, label: 'أقل من ٥٠٠ ج' },
+      { min: 500, max: 1200, label: '٥٠٠ – ١٢٠٠ ج' },
+      { minEx: 1200, label: 'أكثر من ١٢٠٠ ج' }
+    ],
+    care: [
+      { maxEx: 100, label: 'أقل من ١٠٠ ج' },
+      { min: 100, max: 200, label: '١٠٠ – ٢٠٠ ج' },
+      { minEx: 200, label: 'أكثر من ٢٠٠ ج' }
+    ],
+    devices: [
+      { maxEx: 250, label: 'أقل من ٢٥٠ ج' },
+      { min: 250, max: 450, label: '٢٥٠ – ٤٥٠ ج' },
+      { minEx: 450, label: 'أكثر من ٤٥٠ ج' }
+    ],
+    toys: [
+      { maxEx: 200, label: 'أقل من ٢٠٠ ج' },
+      { min: 200, max: 600, label: '٢٠٠ – ٦٠٠ ج' },
+      { minEx: 600, label: 'أكثر من ٦٠٠ ج' }
+    ]
+  };
+  // الميزانية شرط حاسم: أي منتج برّه الشريحة ميتعرضش خالص
+  const inBand = (v, band) => {
+    if (!band) return true;
+    if (band.min !== undefined && v < band.min) return false;
+    if (band.max !== undefined && v > band.max) return false;
+    if (band.minEx !== undefined && v <= band.minEx) return false;
+    if (band.maxEx !== undefined && v >= band.maxEx) return false;
+    return true;
   };
 
   // كل مجموعة بتختار منتجاتها من نفس بيانات المتجر، والكلمات بتقراها من الاسم والوصف
@@ -47,7 +75,6 @@
           { l: 'هدية لحد غالي', k: ['مجموعة', 'إصدار خاص', 'روز جولد', 'دخون', 'ميار', 'توباكو'] },
           { l: 'عود وبخور', k: ['عود', 'بخور', 'مسك إبراق', 'عساف', 'خالص عودي'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: BANDS.b1.label, b: 'b1' }, { l: BANDS.b2.label, b: 'b2' }, { l: BANDS.b3.label, b: 'b3' }] }
       ]
     },
     {
@@ -60,7 +87,6 @@
           { l: 'شعر', k: ['شعر', 'زيت الحشيش', 'جل تصفيف', 'فرشاة فرد'] },
           { l: 'مكياج وعيون', k: ['آيلاينر', 'كحل', 'شفاه', 'عدسات', 'أقلام'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: BANDS.b1.label, b: 'b1' }, { l: BANDS.b2.label, b: 'b2' }, { l: BANDS.b3.label, b: 'b3' }] }
       ]
     },
     {
@@ -73,7 +99,6 @@
           { l: 'سماعات وصوت', k: ['سماعة', 'لاسلكية', 'KIN'] },
           { l: 'أجهزة منزلية', k: ['خلاط', 'قهوة', 'مكواة'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: 'أقل من ٥٠٠ ج', b: 'b1' }, { l: '٥٠٠ – ١٢٠٠ ج', b: 'b2' }, { l: 'أكثر من ١٢٠٠ ج', b: 'b3' }] }
       ]
     },
     {
@@ -86,32 +111,29 @@
           { l: 'عيد ميلاد وحفلة', k: ['بالون', 'اعياد', 'حفلة'] },
           { l: 'أي طفل وهيوصله', k: ['لعبة', 'أطفال', 'دمية'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: 'أقل من ٢٠٠ ج', b: 'b1' }, { l: '٢٠٠ – ٦٠٠ ج', b: 'b2' }, { l: 'أكثر من ٦٠٠ ج', b: 'b3' }] }
       ]
     }
   ];
 
+  // سؤال الميزانية بيتبني من شرائح القسم نفسه، فالكلام والحدود عمرهم ما يختلفوا
+  GROUPS.forEach((g) => {
+    g.bands = BANDS_BY_GROUP[g.key] || [];
+    g.qs.push({ t: 'ميزانيتك تقريبًا؟', o: g.bands.map((b, i) => ({ l: b.label, bi: i })) });
+  });
+
   const all = () => (Array.isArray(window.allProducts) ? window.allProducts : (typeof allProducts !== 'undefined' ? allProducts : [])).filter((p) => p && stockOf(p) > 0);
-  const inBand = (p, b) => {
-    if (!b) return true;
-    const v = priceOf(p);
-    const band = BANDS[b];
-    if (!band) return true;
-    if (band.min !== undefined && v < band.min) return false;
-    if (band.max !== undefined && v > band.max) return false;
-    return true;
-  };
 
   function recommend(group, answers) {
     const pool = all().filter(group.pick);
     const picked = group.qs.map((q, i) => q.o[answers[i]]).filter(Boolean);
     const keywords = [];
-    let band = null;
+    let bandIdx = null;
     picked.forEach((o) => {
       if (o.k) keywords.push(...o.k);
-      if (o.b) band = o.b;
+      if (o.bi !== undefined) bandIdx = o.bi;
     });
-    const scored = pool.map((p) => {
+    const band = bandIdx === null ? null : (group.bands || [])[bandIdx] || null;
+    const score = (p) => {
       const n = nameOf(p);
       const t = String(p.description || '');
       let s = 0;
@@ -120,16 +142,22 @@
         if (n.includes(k)) s += 3;
         else if (t.includes(k)) s += 1;
       });
-      if (inBand(p, band)) s += 2;
-      return { p, s };
-    });
-    scored.sort((a, b) => b.s - a.s || priceOf(a.p) - priceOf(b.p));
-    let out = scored.filter((x) => x.s >= 3).slice(0, 3).map((x) => x.p);
-    if (out.length < 3) {
-      const extra = scored.filter((x) => !out.includes(x.p) && inBand(x.p, band)).map((x) => x.p);
-      out = out.concat(extra.slice(0, 3 - out.length));
-    }
-    return out;
+      return s;
+    };
+    const priced = pool.map((p) => ({ p, v: priceOf(p), s: score(p) }));
+    // الأول الميزانية: أي منتج برّه الشريحة ميتعرضش، وبعدها الترتيب بالملاءمة ثم السعر
+    const inPool = band ? priced.filter((x) => inBand(x.v, band)) : priced.slice();
+    inPool.sort((a, b) => b.s - a.s || a.v - b.v);
+    const picks = inPool.slice(0, 3).map((x) => x.p);
+    const values = pool.map((x) => priceOf(x));
+    return {
+      picks: picks,
+      band: band,
+      bandCount: inPool.length,
+      poolCount: pool.length,
+      minPrice: values.length ? Math.min.apply(null, values) : null,
+      maxPrice: values.length ? Math.max.apply(null, values) : null
+    };
   }
 
   function reason(p, group) {
@@ -230,15 +258,24 @@
     }
     // النتيجة
     setProgress(100);
-    const picks = recommend(g, state.answers);
+    const res = recommend(g, state.answers);
+    const picks = res.picks;
     const answersTxt = g.qs.map((q, i) => q.o[state.answers[i]] && q.o[state.answers[i]].l).filter(Boolean).join(' · ');
     if (!picks.length) {
-      body.innerHTML = `<div class="finder-q">ملقناش اختيار مطابق</div><div class="finder-empty">جرّب تغيّر الميزانية أو ترجع خطوة لورا.</div>
+      const rangeTxt = res.minPrice !== null && res.maxPrice !== null
+        ? `أسعار القسم ده من ${money(res.minPrice)} لـ ${money(res.maxPrice)}.` : '';
+      body.innerHTML = `<div class="finder-q">مفيش منتج في الميزانية دي</div><div class="finder-empty" style="text-align:right">` +
+        (rangeTxt ? rangeTxt + '<br>' : '') + `جرّب ميزانية تانية أو ارجع خطوة لورا.</div>
         <div class="finder-nav"><button class="finder-btn ghost" data-again>جرّب تاني</button></div>`;
       body.querySelector('[data-again]').addEventListener('click', () => { state = { group: null, step: 0, answers: [] }; render(); });
       return;
     }
-    body.innerHTML = `<div class="finder-q">٣ اختيارات تناسبك</div><div class="finder-empty" style="text-align:right;padding:0 0 10px">${answersTxt}</div>` +
+    const headTxt = picks.length === 3 ? '٣ اختيارات تناسبك'
+      : picks.length === 1 ? 'اختيار واحد مناسب لك' : 'اختيارين مناسبين لك';
+    const noteTxt = picks.length < 3
+      ? (picks.length === 1 ? 'في الميزانية دي عندنا اختيار واحد بس.' : 'في الميزانية دي عندنا اختيارين بس.') : '';
+    body.innerHTML = `<div class="finder-q">${headTxt}</div><div class="finder-empty" style="text-align:right;padding:0 0 10px">${answersTxt}` +
+      (noteTxt ? `<br><span class="finder-note">${noteTxt}</span>` : '') + `</div>` +
       picks.map((p) => `<div class="finder-res" data-p="${p.id}">
         ${imgOf(p) ? `<img src="${imgOf(p)}" alt="" loading="lazy" decoding="async">` : '<img alt="">'}
         <div class="fr-i"><div class="fr-n">${String(p.name || '')}</div>
