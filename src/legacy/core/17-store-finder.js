@@ -29,21 +29,30 @@
   };
   const stockOf = (p) => (p.quantity === undefined || p.quantity === null ? 1 : Number(p.quantity));
 
-  // حدود الشرائح زي ما هي مكتوبة بالحرف: "أقل من" و"أكثر من" مفتوحة، والمدى مقفول من الطرفين
-  const BANDS = {
-    b1: { maxEx: 500, label: 'أقل من ٥٠٠ ج' },
-    b2: { min: 500, max: 1200, label: '٥٠٠ – ١٢٠٠ ج' },
-    b3: { minEx: 1200, label: 'أكثر من ١٢٠٠ ج' }
+  // شرائح الميزانية لكل قسم، مبنية على أسعار منتجاته الحقيقية.
+  // "أقل من" و"أكثر من" مفتوحة، والمدى مقفول من الطرفين.
+  const BANDS_BY_GROUP = {
+    perfume: [
+      { maxEx: 500, label: 'أقل من ٥٠٠ ج' },
+      { min: 500, max: 1200, label: '٥٠٠ – ١٢٠٠ ج' },
+      { minEx: 1200, label: 'أكثر من ١٢٠٠ ج' }
+    ],
+    care: [
+      { maxEx: 100, label: 'أقل من ١٠٠ ج' },
+      { min: 100, max: 200, label: '١٠٠ – ٢٠٠ ج' },
+      { minEx: 200, label: 'أكثر من ٢٠٠ ج' }
+    ],
+    devices: [
+      { maxEx: 250, label: 'أقل من ٢٥٠ ج' },
+      { min: 250, max: 450, label: '٢٥٠ – ٤٥٠ ج' },
+      { minEx: 450, label: 'أكثر من ٤٥٠ ج' }
+    ],
+    toys: [
+      { maxEx: 200, label: 'أقل من ٢٠٠ ج' },
+      { min: 200, max: 600, label: '٢٠٠ – ٦٠٠ ج' },
+      { minEx: 600, label: 'أكثر من ٦٠٠ ج' }
+    ]
   };
-  // قسم الألعاب شرائحه أصغر، وهي نفس الشرائح المكتوبة في سؤال الميزانية
-  const GROUP_BANDS = {
-    toys: {
-      b1: { maxEx: 200, label: 'أقل من ٢٠٠ ج' },
-      b2: { min: 200, max: 600, label: '٢٠٠ – ٦٠٠ ج' },
-      b3: { minEx: 600, label: 'أكثر من ٦٠٠ ج' }
-    }
-  };
-  const bandOf = (group, key) => (group && GROUP_BANDS[group.key] && GROUP_BANDS[group.key][key]) || BANDS[key] || null;
   // الميزانية شرط حاسم: أي منتج برّه الشريحة ميتعرضش خالص
   const inBand = (v, band) => {
     if (!band) return true;
@@ -66,7 +75,6 @@
           { l: 'هدية لحد غالي', k: ['مجموعة', 'إصدار خاص', 'روز جولد', 'دخون', 'ميار', 'توباكو'] },
           { l: 'عود وبخور', k: ['عود', 'بخور', 'مسك إبراق', 'عساف', 'خالص عودي'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: BANDS.b1.label, b: 'b1' }, { l: BANDS.b2.label, b: 'b2' }, { l: BANDS.b3.label, b: 'b3' }] }
       ]
     },
     {
@@ -79,7 +87,6 @@
           { l: 'شعر', k: ['شعر', 'زيت الحشيش', 'جل تصفيف', 'فرشاة فرد'] },
           { l: 'مكياج وعيون', k: ['آيلاينر', 'كحل', 'شفاه', 'عدسات', 'أقلام'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: BANDS.b1.label, b: 'b1' }, { l: BANDS.b2.label, b: 'b2' }, { l: BANDS.b3.label, b: 'b3' }] }
       ]
     },
     {
@@ -92,7 +99,6 @@
           { l: 'سماعات وصوت', k: ['سماعة', 'لاسلكية', 'KIN'] },
           { l: 'أجهزة منزلية', k: ['خلاط', 'قهوة', 'مكواة'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: 'أقل من ٥٠٠ ج', b: 'b1' }, { l: '٥٠٠ – ١٢٠٠ ج', b: 'b2' }, { l: 'أكثر من ١٢٠٠ ج', b: 'b3' }] }
       ]
     },
     {
@@ -105,10 +111,15 @@
           { l: 'عيد ميلاد وحفلة', k: ['بالون', 'اعياد', 'حفلة'] },
           { l: 'أي طفل وهيوصله', k: ['لعبة', 'أطفال', 'دمية'] }
         ] },
-        { t: 'ميزانيتك تقريبًا؟', o: [{ l: 'أقل من ٢٠٠ ج', b: 'b1' }, { l: '٢٠٠ – ٦٠٠ ج', b: 'b2' }, { l: 'أكثر من ٦٠٠ ج', b: 'b3' }] }
       ]
     }
   ];
+
+  // سؤال الميزانية بيتبني من شرائح القسم نفسه، فالكلام والحدود عمرهم ما يختلفوا
+  GROUPS.forEach((g) => {
+    g.bands = BANDS_BY_GROUP[g.key] || [];
+    g.qs.push({ t: 'ميزانيتك تقريبًا؟', o: g.bands.map((b, i) => ({ l: b.label, bi: i })) });
+  });
 
   const all = () => (Array.isArray(window.allProducts) ? window.allProducts : (typeof allProducts !== 'undefined' ? allProducts : [])).filter((p) => p && stockOf(p) > 0);
 
@@ -116,12 +127,12 @@
     const pool = all().filter(group.pick);
     const picked = group.qs.map((q, i) => q.o[answers[i]]).filter(Boolean);
     const keywords = [];
-    let bandKey = null;
+    let bandIdx = null;
     picked.forEach((o) => {
       if (o.k) keywords.push(...o.k);
-      if (o.b) bandKey = o.b;
+      if (o.bi !== undefined) bandIdx = o.bi;
     });
-    const band = bandKey ? bandOf(group, bandKey) : null;
+    const band = bandIdx === null ? null : (group.bands || [])[bandIdx] || null;
     const score = (p) => {
       const n = nameOf(p);
       const t = String(p.description || '');
