@@ -7,6 +7,7 @@ import './styles/02-sx2026-enhance.css';
 import './styles/03-dark-v5.css';
 import './styles/04-dark-v6.css';
 import './styles/05-update-prompt.css';
+import './styles/06-finder.css';
 import { useLegacyRuntimeEffect } from './hooks/useLegacyRuntime.js';
 
 function Root() {
