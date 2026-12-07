@@ -5,6 +5,7 @@ const DB = 'https://rashfa-9d95d-default-rtdb.asia-southeast1.firebasedatabase.a
 const API_KEY = 'AIzaSyARX12v1lvgKaFhIoYWRtv1Nqxpt8zz8HE';
 const crypto = require('crypto');
 const { sendOrderPush } = require('./_push');
+const { sendOrderTelegram } = require('./_telegram');
 
 let tokenCache = { token: '', exp: 0 };
 async function botToken() {
@@ -204,6 +205,13 @@ module.exports = async function handler(req, res) {
         new Promise((r) => setTimeout(r, 2500))
       ]);
     } catch (e) { console.warn('order push:', e && e.message); }
+    // تنبيه تليجرام — نفس الأربعة حقول، ولو فشل أو اتأخر مايوقفش الطلب أبدًا
+    try {
+      await Promise.race([
+        sendOrderTelegram(orderKey, order).catch((e) => console.warn('order telegram:', e && e.message)),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+    } catch (e) { console.warn('order telegram:', e && e.message); }
     res.status(200).json({ ok: true, orderId: orderKey, order });
   } catch (e) {
     const status = e.status || 500;
