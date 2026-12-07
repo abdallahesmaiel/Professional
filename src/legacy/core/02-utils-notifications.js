@@ -369,13 +369,6 @@ function bindPhoneNotificationButton() {
       await setupReturnPhoneNotificationListener();
       setupOrderPhoneNotificationListeners();
       await activateFirebaseWebPush(false);
-      // اشتراك Web Push لتنبيهات الطلبات على تليفون صاحب المتجر (18-order-push.js)
-      try {
-        if (typeof window.enableOrderAlerts === 'function') {
-          const res = await window.enableOrderAlerts();
-          if (res && !res.ok && res.reason && res.reason !== 'denied') console.warn('order push:', res.reason);
-        }
-      } catch (e) { console.warn('order push:', e && e.message); }
       updatePhoneNotificationButton();
     }
   });
