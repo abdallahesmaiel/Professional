@@ -4,6 +4,7 @@
 const DB = 'https://rashfa-9d95d-default-rtdb.asia-southeast1.firebasedatabase.app';
 const API_KEY = 'AIzaSyARX12v1lvgKaFhIoYWRtv1Nqxpt8zz8HE';
 const crypto = require('crypto');
+const { sendOrderPush } = require('./_push');
 
 let tokenCache = { token: '', exp: 0 };
 async function botToken() {
@@ -196,6 +197,13 @@ module.exports = async function handler(req, res) {
       if (couponId && await dbGet(`couponUses/${couponId}/${phoneHash}`, token).catch(() => null)) throw fail(409, 'coupon_used', 'لقد استخدمت هذا الكوبون من قبل. كل عميل يمكنه استخدامه مرة واحدة فقط.');
       throw fail(502, 'write_failed', 'تعذر حفظ الطلب، حاول مرة أخرى');
     }
+    // تنبيه على تليفون صاحب المتجر — لو فشل أو اتأخر مبيوقفش الطلب أبدًا
+    try {
+      await Promise.race([
+        sendOrderPush(orderKey, order).catch((e) => console.warn('order push:', e && e.message)),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+    } catch (e) { console.warn('order push:', e && e.message); }
     res.status(200).json({ ok: true, orderId: orderKey, order });
   } catch (e) {
     const status = e.status || 500;
