@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const mock = process.env.MOCK_FIREBASE === '1';
 
-// One id per build. It is baked into the bundle (__SOUQ_BUILD__) and written to dist/version.json,
-// so a running page can tell whether a newer build has been deployed.
+// A human-readable id per build, written to dist/version.json and to the build meta tag so a deploy
+// can be told apart from another one in the network tab. It is NOT baked into the bundle and NOT used
+// to decide whether an update exists: the app file names below are what the page compares, because a
+// timestamped id changes on every rebuild even when the code did not.
 const BUILD_ID = ((process.env.VERCEL_GIT_COMMIT_SHA || '').trim().slice(0, 7) || 'local')
   + '-' + Date.now().toString(36);
 
@@ -72,7 +74,6 @@ const storeCoreParts = () => ({
 export default defineConfig({
   base: './',
   plugins: [storeCoreParts(), react(), buildVersion()],
-  define: { __SOUQ_BUILD__: JSON.stringify(BUILD_ID) },
   resolve: {
     alias: mock
       ? {

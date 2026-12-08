@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Build id baked in at build time (see vite.config.js). dist/version.json carries the same id,
-// so a difference between the two means a newer build is deployed and the page is running old code.
-const RUNNING_BUILD = typeof __SOUQ_BUILD__ === 'string' ? __SOUQ_BUILD__ : '';
+// What identifies a build here is the set of app files it ships, not a build id: Vite names every
+// file by content hash, so identical code gives identical names on any rebuild or redeploy, and a
+// real change gives new ones. See dist/version.json (written by vite.config.js).
 
 // The app files this page is actually running, taken once at startup from the document the browser
 // loaded. Vite names them by content hash, so the list only changes when the code changes: a rebuild
@@ -44,7 +44,7 @@ export default function UpdatePrompt() {
   const shownVersion = useRef('');
 
   const check = useCallback(async (force) => {
-    if (!RUNNING_BUILD || typeof document === 'undefined') return;
+    if (!RUNNING_APP.length || typeof document === 'undefined') return;
     if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
 
     const now = Date.now();
@@ -74,14 +74,11 @@ export default function UpdatePrompt() {
 
     if (!deployed) return;
 
-    // An update means the deployed app FILES differ from the ones running here. Comparing only the
-    // build id was wrong: it carries a build timestamp, so any rebuild of unchanged code (an icons
-    // deploy, a dashboard redeploy) produced a new id and the prompt came back on every visit.
-    if (deployedApp && deployedApp.length && RUNNING_APP.length) {
-      if (sameFiles(deployedApp, RUNNING_APP)) return;
-    } else if (deployed === RUNNING_BUILD) {
-      return; // older version.json without the file list: fall back to the build id
-    }
+    // An update means the deployed app FILES differ from the ones running here. The old check compared
+    // build ids, and the id carried a build timestamp, so every rebuild of unchanged code (an icons
+    // deploy, a dashboard redeploy) looked like a new version and the prompt came back on every visit.
+    if (!deployedApp || !deployedApp.length) return; // nothing to compare against: stay quiet
+    if (sameFiles(deployedApp, RUNNING_APP)) return;
 
     let dismissed = '';
     try {
@@ -94,7 +91,7 @@ export default function UpdatePrompt() {
   }, []);
 
   useEffect(() => {
-    if (!RUNNING_BUILD) return;
+    if (!RUNNING_APP.length) return;
 
     const first = setTimeout(() => check(), FIRST_CHECK_MS);
     const timer = setInterval(() => check(), CHECK_EVERY_MS);
