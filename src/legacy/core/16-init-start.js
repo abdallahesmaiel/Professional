@@ -137,26 +137,26 @@ init();
   sync();
 })();
 
-// ===== Header: logo tab shrinks into the bar while scrolling =====
+// ===== Header: the logo is full size only at the very top of the page =====
+// Position based, not direction based: scrolling back up does NOT grow it back.
 (function() {
   const root = document.documentElement;
-  let scrolled = false, ticking = false, lastY = window.scrollY || 0, upDist = 0, lastToggle = 0;
+  const EXPAND_AT = 4;    // at/below this scroll offset the logo is full size
+  const COLLAPSE_AT = 12; // above it the logo is small, wherever you are on the page
+  let scrolled = null, ticking = false;
   const update = () => {
     ticking = false;
     const y = window.scrollY || window.pageYOffset || 0;
-    const dy = y - lastY;
-    lastY = y;
-    if (dy < 0) upDist += -dy; else if (dy > 0) upDist = 0;
-    const now = Date.now();
-    const cool = now - lastToggle < 350; // no flip-flop: each toggle re-lays out the header
-    let next = scrolled;
-    if (!scrolled && y > 60 && dy > 0 && !cool) next = true;
-    else if (scrolled && (y < 12 || (upDist >= 70 && !cool))) next = false;
-    if (next !== scrolled) { scrolled = next; upDist = 0; lastToggle = now; }
+    // hysteresis so a jitter right at the top does not re-lay out the header over and over
+    const next = scrolled === null ? y > EXPAND_AT : (scrolled ? y > EXPAND_AT : y > COLLAPSE_AT);
+    if (next === scrolled) return;
+    scrolled = next;
     root.classList.toggle('sx-scrolled', scrolled);
   };
   window.addEventListener('scroll', () => {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener('pageshow', update);
   update();
 })();

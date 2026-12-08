@@ -3937,6 +3937,8 @@ body .recent-price{font-size:13px;font-weight:900;color:#16110C}
 body .discovery-tools,body .promo-carousel-wrapper,body .cx-sug-row{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 button,.add-btn,.discovery-btn,.category-chip,.wishlist-btn,.compare-btn-mini,.nav-item{touch-action:manipulation}
 body .products-grid{min-height:70vh}
+/* شبكة عروض الخصم السريع بتقعد جوه البانل المارون: لازم تاخد قد كروتها بالظبط، مش 70vh */
+body .products-grid#flashSaleProducts{min-height:0}
 body .product-img-wrap img{aspect-ratio:1/1;background:transparent}
 body .product-card{contain:layout style}
 /* وصف مختصر من سطر واحد */

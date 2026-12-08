@@ -4,6 +4,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // so a difference between the two means a newer build is deployed and the page is running old code.
 const RUNNING_BUILD = typeof __SOUQ_BUILD__ === 'string' ? __SOUQ_BUILD__ : '';
 
+// The app files this page is actually running, taken once at startup from the document the browser
+// loaded. Vite names them by content hash, so the list only changes when the code changes: a rebuild
+// or an icons-only deploy of the same code ships the same names and is NOT an update.
+const RUNNING_APP = (() => {
+  try {
+    const names = new Set();
+    document.querySelectorAll('script[src],link[rel="stylesheet"][href]').forEach((el) => {
+      const raw = el.getAttribute('src') || el.getAttribute('href') || '';
+      const m = /\/assets\/([^/?#]+\.(?:js|css))/.exec(raw);
+      if (m) names.add(m[1]);
+    });
+    return [...names].sort();
+  } catch (_) {
+    return [];
+  }
+})();
+
+const sameFiles = (a, b) =>
+  Array.isArray(a) && a.length > 0 && a.length === b.length && a.every((n, i) => n === b[i]);
+
 const FIRST_CHECK_MS = 20 * 1000;      // after the store has painted and loaded
 const CHECK_EVERY_MS = 10 * 60 * 1000; // while the app is open and visible
 const MIN_GAP_MS = 60 * 1000;          // never ask the network twice in a minute
@@ -41,16 +61,27 @@ export default function UpdatePrompt() {
     }
 
     let deployed = '';
+    let deployedApp = null;
     try {
       const res = await fetch(versionUrl(), { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       deployed = data && typeof data.version === 'string' ? data.version : '';
+      deployedApp = data && Array.isArray(data.app) ? data.app : null;
     } catch (_) {
       return; // offline or blocked: stay quiet, never nag
     }
 
-    if (!deployed || deployed === RUNNING_BUILD) return;
+    if (!deployed) return;
+
+    // An update means the deployed app FILES differ from the ones running here. Comparing only the
+    // build id was wrong: it carries a build timestamp, so any rebuild of unchanged code (an icons
+    // deploy, a dashboard redeploy) produced a new id and the prompt came back on every visit.
+    if (deployedApp && deployedApp.length && RUNNING_APP.length) {
+      if (sameFiles(deployedApp, RUNNING_APP)) return;
+    } else if (deployed === RUNNING_BUILD) {
+      return; // older version.json without the file list: fall back to the build id
+    }
 
     let dismissed = '';
     try {
