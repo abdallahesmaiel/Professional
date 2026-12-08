@@ -89,14 +89,25 @@
   /* ---- شعارات شركات الدفع: ضع الملفات الرسمية في مجلد pay-logos باسم المفتاح (vodafone.png ...) ---- */
   var LOGOS={}, ICONS={vodafone:'fa-mobile-screen-button',etisalat:'fa-mobile-screen-button',orange:'fa-mobile-screen-button',we:'fa-wallet',instapay:'fa-bolt',bank:'fa-building-columns',visa:'fa-credit-card'};
   var COLORS={vodafone:'#E60000',etisalat:'#0054A6',orange:'#FF6600',we:'#7B3FAF',instapay:'#00BFA5',bank:'#2E7D32',visa:'#1A1F71'};
-  var EXTS=['png','svg','webp','jpg'];
+  /* ملف واحد معروف لكل وسيلة دفع: قبل كده كان بيجرّب 4 امتدادات لكل مفتاح، فالوسايل اللي
+     ملهاش ملف (تحويل بنكي / فيزا) كانت بتعمل 4 طلبات فاشلة (404) في كل تحميل للصفحة. */
+  var LOGO_FILES={
+    vodafone:'pay-logos/vodafone.png',
+    etisalat:'pay-logos/etisalat.png',
+    orange:'pay-logos/orange.png',
+    we:'pay-logos/we.png',
+    instapay:'pay-logos/instapay.png',
+    bank:'pay-logos/bank.svg',
+    visa:'pay-logos/visa.svg'
+  };
   function tryLogo(k,cb){
     if(k in LOGOS){cb(LOGOS[k]);return}
-    var i=0;(function next(){
-      if(i>=EXTS.length){LOGOS[k]=null;cb(null);return}
-      var u='pay-logos/'+k+'.'+EXTS[i++], im=new Image();
-      im.onload=function(){LOGOS[k]=u;cb(u)}; im.onerror=next; im.src=u;
-    })();
+    var u=LOGO_FILES[k];
+    if(!u){LOGOS[k]=null;cb(null);return}
+    var im=new Image();
+    im.onload=function(){LOGOS[k]=u;cb(u)};
+    im.onerror=function(){LOGOS[k]=null;cb(null)};
+    im.src=u;
   }
   function logoMark(k){
     var u=LOGOS?LOGOS[k]:null, c=(COLORS&&COLORS[k])||'#4A2C17', ic=(ICONS&&ICONS[k])||'fa-wallet';
