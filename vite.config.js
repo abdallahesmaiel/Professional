@@ -7,21 +7,44 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const mock = process.env.MOCK_FIREBASE === '1';
 
-// One id per build. It is baked into the bundle (__SOUQ_BUILD__) and written to dist/version.json,
-// so a running page can tell whether a newer build has been deployed.
+// A human-readable id per build, written to dist/version.json and to the build meta tag so a deploy
+// can be told apart from another one in the network tab. It is NOT baked into the bundle and NOT used
+// to decide whether an update exists: the app file names below are what the page compares, because a
+// timestamped id changes on every rebuild even when the code did not.
 const BUILD_ID = ((process.env.VERCEL_GIT_COMMIT_SHA || '').trim().slice(0, 7) || 'local')
   + '-' + Date.now().toString(36);
+
+// The app files a build really ships, read back from the built index.html. Vite names them by
+// content hash, so two builds of the same code carry the same names even though BUILD_ID differs
+// (it has a timestamp). The page compares this list with the files it is running: identical list
+// means identical code, so a rebuild or an icons-only deploy is never shown as an update.
+const appFilesOf = (dir) => {
+  try {
+    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    const names = new Set();
+    const add = (url) => {
+      const m = /\/assets\/([^/?#]+\.(?:js|css))/.exec(url || '');
+      if (m) names.add(m[1]);
+    };
+    // Same two tags the page reads at startup: the entry script and the stylesheet(s).
+    for (const m of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) add(m[1]);
+    for (const m of html.matchAll(/<link[^>]*\srel="stylesheet"[^>]*\shref="([^"]+)"/g)) add(m[1]);
+    return [...names].sort();
+  } catch (_) {
+    return [];
+  }
+};
 
 const buildVersion = () => ({
   name: 'souq-build-version',
   apply: 'build',
   writeBundle(outputOptions) {
     const dir = outputOptions.dir || path.join(here, 'dist');
+    const indexFile = path.join(dir, 'index.html');
     fs.writeFileSync(
       path.join(dir, 'version.json'),
-      JSON.stringify({ version: BUILD_ID, built: new Date().toISOString() }) + '\n'
+      JSON.stringify({ version: BUILD_ID, app: appFilesOf(dir), built: new Date().toISOString() }) + '\n'
     );
-    const indexFile = path.join(dir, 'index.html');
     try {
       const html = fs.readFileSync(indexFile, 'utf8');
       const next = html.replace(
@@ -51,7 +74,6 @@ const storeCoreParts = () => ({
 export default defineConfig({
   base: './',
   plugins: [storeCoreParts(), react(), buildVersion()],
-  define: { __SOUQ_BUILD__: JSON.stringify(BUILD_ID) },
   resolve: {
     alias: mock
       ? {
