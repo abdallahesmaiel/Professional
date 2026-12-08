@@ -4377,3 +4377,11 @@ html body .store-social-links a[data-social="email"] i{color:#F0655A!important}
 /* أيقونات التواصل: شكل أحادي اللون بلون العلامة، بدون أي دائرة أو صورة خلفية */
 html body .store-social-links a i::before{background:none!important;background-color:currentColor!important;
   -webkit-mask:var(--ic) center/contain no-repeat!important;mask:var(--ic) center/contain no-repeat!important}
+/* بانر تثبيت التطبيق: شريط داخل التدفق تحت الهيدر، لا يغطي أي محتوى أو أزرار */
+html body #mkInstall{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  z-index:auto!important;width:auto!important;max-width:none!important;margin:0 0 10px!important;border-radius:16px!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.18)!important;opacity:1!important;animation:none!important;visibility:visible!important}
+@media(max-width:899px){
+  html body #mkInstall{border-radius:14px!important;padding:8px 10px!important;font:800 12.5px Cairo,sans-serif!important}
+  html body #mkInstall button{padding:7px 12px!important;font-size:12px!important}
+}
