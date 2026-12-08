@@ -88,36 +88,24 @@ function renderContactPage() {
     get(ref(__ctx.database, 'settings/contact')).then((snap) => {
       if (snap.exists()) {
         const data = snap.val();
-        grid.innerHTML = `
-          <a href="tel:${data.phone || ''}" class="contact-info-item">
-            <i class="fa-solid fa-phone"></i>
-            <div class="contact-text">
-              <div class="info-label">📞 هاتف</div>
-              <div class="info-value">${data.phone || 'غير متوفر'}</div>
-            </div>
-          </a>
-          <a href="https://wa.me/${(data.whatsapp || '').replace(/[^0-9]/g, '')}" target="_blank" rel="noopener noreferrer" class="contact-info-item">
-            <i class="fa-brands fa-whatsapp" style="color:#25D366;"></i>
-            <div class="contact-text">
-              <div class="info-label">💬 واتساب</div>
-              <div class="info-value">${data.whatsapp || 'غير متوفر'}</div>
-            </div>
-          </a>
-          <a href="${/^https?:\/\//i.test(data.facebook||'')?data.facebook:'#'}" target="_blank" rel="noopener noreferrer" class="contact-info-item">
-            <i class="fa-brands fa-facebook" style="color:#1877F2;"></i>
-            <div class="contact-text">
-              <div class="info-label">📘 فيسبوك</div>
-              <div class="info-value">${data.facebook ? 'صفحتنا على فيسبوك' : 'غير متوفر'}</div>
-            </div>
-          </a>
-          <a href="mailto:${data.email || ''}" class="contact-info-item">
-            <i class="fa-solid fa-envelope"></i>
-            <div class="contact-text">
-              <div class="info-label">✉️ بريد إلكتروني</div>
-              <div class="info-value">${data.email || 'غير متوفر'}</div>
-            </div>
-          </a>
-        `;
+        const cleanUrl = (u) => String(u || '').trim().replace(/[?&]mibextid=[^&]*/g, '').replace(/[?&]+$/, '');
+        const phoneDigits = String(data.phone || '').replace(/[^0-9+]/g, '');
+        const waDigits = String(data.whatsapp || '').replace(/[^0-9]/g, '');
+        const fbUrl = /^https?:\/\//i.test(cleanUrl(data.facebook)) ? cleanUrl(data.facebook) : '';
+        const igUrl = /^https?:\/\//i.test(cleanUrl(data.instagram)) ? cleanUrl(data.instagram) : '';
+        const mailTo = String(data.email || '').trim();
+        const rows = [
+          { href: phoneDigits ? 'tel:' + phoneDigits : '', icon: 'fa-solid fa-phone', style: '', label: '📞 هاتف', value: data.phone || '', blank: false },
+          { href: waDigits ? 'https://wa.me/' + waDigits : '', icon: 'fa-brands fa-whatsapp', style: 'color:#25D366;', label: '💬 واتساب', value: data.whatsapp || '', blank: true },
+          { href: fbUrl, icon: 'fa-brands fa-facebook', style: 'color:#1877F2;', label: '📘 فيسبوك', value: fbUrl ? 'صفحتنا على فيسبوك' : '', blank: true },
+          { href: igUrl, icon: 'fa-brands fa-instagram', style: 'color:#E1306C;', label: '📷 إنستجرام', value: igUrl ? 'صفحتنا على إنستجرام' : '', blank: true, optional: true },
+          { href: mailTo ? 'mailto:' + mailTo : '', icon: 'fa-solid fa-envelope', style: '', label: '✉️ بريد إلكتروني', value: mailTo, blank: false }
+        ];
+        grid.innerHTML = rows.filter(r => r.href || !r.optional).map(r => {
+          const inner = '<i class="' + r.icon + '"' + (r.style ? ' style="' + r.style + '"' : '') + '></i><div class="contact-text"><div class="info-label">' + r.label + '</div><div class="info-value">' + (r.value || 'غير متوفر') + '</div></div>';
+          if (!r.href) return '<div class="contact-info-item" style="opacity:.6;cursor:default;">' + inner + '</div>';
+          return '<a href="' + r.href + '"' + (r.blank ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="contact-info-item">' + inner + '</a>';
+        }).join('');
       } else {
         grid.innerHTML = `
           <div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--primary-light);">

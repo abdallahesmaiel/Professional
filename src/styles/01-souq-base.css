@@ -4344,3 +4344,18 @@ html body.rx-list .products-grid .wishlist-btn{top:4px!important;left:8px!import
 .promo-dot:focus-visible{outline:2px solid #4A2C17;outline-offset:3px}
 @media(max-width:380px){.promo-dots{gap:7px;padding:6px 11px}.promo-dot{width:9px;height:9px}.promo-dot.on{width:26px;height:9px}}
 @media(prefers-reduced-motion:reduce){.promo-dot{transition:none}}
+
+/* ===== trust strip: بطاقتان في كل صف على الموبايل والتابلت، وخمسة على الشاشات الكبيرة ===== */
+@media(max-width:899px){
+  html body .trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html body .trust-strip .trust-item{min-width:0!important;justify-content:flex-start!important}
+  html body .trust-strip .trust-item:last-child,
+  html body .trust-strip .trust-item:last-child:nth-child(odd){grid-column:auto!important}
+}
+@media(max-width:400px){
+  html body .trust-strip{gap:8px!important}
+  html body .trust-item{padding:10px 8px!important;gap:8px!important;min-height:0!important;border-radius:16px!important}
+  html body .trust-item>i{flex:0 0 34px!important;width:34px!important;height:34px!important;font-size:14px!important}
+  html body .trust-item span{font-size:12px!important;line-height:1.35!important}
+  html body .trust-item small{font-size:10px!important;line-height:1.35!important}
+}
