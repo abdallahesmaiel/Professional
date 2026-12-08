@@ -90,14 +90,19 @@ function renderContactPage() {
         const data = snap.val();
         const cleanUrl = (u) => String(u || '').trim().replace(/[?&]mibextid=[^&]*/g, '').replace(/[?&]+$/, '');
         const phoneDigits = String(data.phone || '').replace(/[^0-9+]/g, '');
+        const phoneRaw = String(data.phone || '').replace(/[^0-9]/g, '');
+        const phoneIntl = !phoneRaw ? '' : (phoneRaw.length === 12 && phoneRaw.startsWith('20')) ? '+' + phoneRaw
+          : (phoneRaw.length === 11 && phoneRaw.startsWith('0')) ? '+20' + phoneRaw.slice(1)
+          : phoneRaw.length === 10 ? '+20' + phoneRaw : '+' + phoneRaw;
+        const phoneLabel = phoneIntl.replace(/^\+20(\d{3})(\d{3})(\d{4})$/, '+20 $1 $2 $3');
         const waDigits = String(data.whatsapp || '').replace(/[^0-9]/g, '');
         const fbUrl = /^https?:\/\//i.test(cleanUrl(data.facebook)) ? cleanUrl(data.facebook) : '';
         const igUrl = /^https?:\/\//i.test(cleanUrl(data.instagram)) ? cleanUrl(data.instagram) : '';
         const mailTo = String(data.email || '').trim();
         const rows = [
-          { href: phoneDigits ? 'tel:' + phoneDigits : '', icon: 'fa-solid fa-phone', style: '', label: '📞 هاتف', value: data.phone || '', blank: false },
+          { href: phoneIntl ? 'tel:' + phoneIntl : '', icon: 'fa-solid fa-phone', style: '', label: '📞 هاتف', value: phoneLabel, blank: false },
           { href: waDigits ? 'https://wa.me/' + waDigits : '', icon: 'fa-brands fa-whatsapp', style: 'color:#25D366;', label: '💬 واتساب', value: data.whatsapp || '', blank: true },
-          { href: fbUrl, icon: 'fa-brands fa-facebook', style: 'color:#1877F2;', label: '📘 فيسبوك', value: fbUrl ? 'صفحتنا على فيسبوك' : '', blank: true },
+          { href: fbUrl, icon: 'fa-brands fa-facebook-f', style: 'color:#1877F2;', label: '📘 فيسبوك', value: fbUrl ? 'صفحتنا على فيسبوك' : '', blank: true },
           { href: igUrl, icon: 'fa-brands fa-instagram', style: 'color:#E1306C;', label: '📷 إنستجرام', value: igUrl ? 'صفحتنا على إنستجرام' : '', blank: true, optional: true },
           { href: mailTo ? 'mailto:' + mailTo : '', icon: 'fa-solid fa-envelope', style: '', label: '✉️ بريد إلكتروني', value: mailTo, blank: false }
         ];
