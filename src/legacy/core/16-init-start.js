@@ -141,8 +141,8 @@ init();
 // Position based, not direction based: scrolling back up does NOT grow it back.
 (function() {
   const root = document.documentElement;
-  const EXPAND_AT = 4;    // at/below this scroll offset the logo is full size
-  const COLLAPSE_AT = 12; // above it the logo is small, wherever you are on the page
+  const EXPAND_AT = 2;   // at/below this scroll offset the logo is full size
+  const COLLAPSE_AT = 8; // above it the logo is small, wherever you are on the page
   let scrolled = null, ticking = false;
   const update = () => {
     ticking = false;
