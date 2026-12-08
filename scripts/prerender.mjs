@@ -25,6 +25,14 @@ try {
   const hints = `<script>window.__LEGACY_BUNDLE="${bundleName}";</script>\n  <link rel="preload" as="script" href="./${bundleName}">`
     + (core ? `\n  <link rel="modulepreload" href="./assets/${core}">` : '')
     + (dbUrl ? `\n  <link rel="preload" as="fetch" crossorigin="anonymous" href="${dbUrl}/products.json">` : '');
+  // version.json already exists (written by vite.config.js). Add the legacy bundle name: the app is
+  // also running that file, and a change that only touches the classic scripts must still be an update.
+  try {
+    const vFile = path.join(dir, 'version.json');
+    const v = JSON.parse(fs.readFileSync(vFile, 'utf8'));
+    v.legacy = bundleName;
+    fs.writeFileSync(vFile, JSON.stringify(v) + '\n');
+  } catch (_) {}
   let out = html.replace('<div id="root"></div>', `<div id="root">${render()}</div>`);
   out = out.replace('</head>', `  ${hints}\n</head>`);
   fs.writeFileSync(file, out);

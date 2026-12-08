@@ -21,6 +21,15 @@ const RUNNING_APP = (() => {
   }
 })();
 
+// The classic-scripts bundle this page started with (the prerender step names it in the HTML).
+const RUNNING_LEGACY = (() => {
+  try {
+    return typeof window !== 'undefined' && typeof window.__LEGACY_BUNDLE === 'string' ? window.__LEGACY_BUNDLE : '';
+  } catch (_) {
+    return '';
+  }
+})();
+
 const sameFiles = (a, b) =>
   Array.isArray(a) && a.length > 0 && a.length === b.length && a.every((n, i) => n === b[i]);
 
@@ -62,12 +71,14 @@ export default function UpdatePrompt() {
 
     let deployed = '';
     let deployedApp = null;
+    let deployedLegacy = '';
     try {
       const res = await fetch(versionUrl(), { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       deployed = data && typeof data.version === 'string' ? data.version : '';
       deployedApp = data && Array.isArray(data.app) ? data.app : null;
+      deployedLegacy = data && typeof data.legacy === 'string' ? data.legacy : '';
     } catch (_) {
       return; // offline or blocked: stay quiet, never nag
     }
@@ -78,7 +89,9 @@ export default function UpdatePrompt() {
     // build ids, and the id carried a build timestamp, so every rebuild of unchanged code (an icons
     // deploy, a dashboard redeploy) looked like a new version and the prompt came back on every visit.
     if (!deployedApp || !deployedApp.length) return; // nothing to compare against: stay quiet
-    if (sameFiles(deployedApp, RUNNING_APP)) return;
+    const sameApp = sameFiles(deployedApp, RUNNING_APP);
+    const legacyDiffers = !!(deployedLegacy && RUNNING_LEGACY && deployedLegacy !== RUNNING_LEGACY);
+    if (sameApp && !legacyDiffers) return;
 
     let dismissed = '';
     try {

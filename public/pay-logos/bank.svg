@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="تحويل بنكي">
+  <path d="M48 9 L87 33 H9 Z" fill="#4A2C17"/>
+  <rect x="13" y="33" width="70" height="5" rx="2.5" fill="#C9A96E"/>
+  <g fill="#4A2C17">
+    <rect x="18" y="44" width="11" height="30" rx="2"/>
+    <rect x="35" y="44" width="11" height="30" rx="2"/>
+    <rect x="52" y="44" width="11" height="30" rx="2"/>
+    <rect x="69" y="44" width="11" height="30" rx="2"/>
+  </g>
+  <rect x="12" y="78" width="72" height="9" rx="3.5" fill="#4A2C17"/>
+  <rect x="12" y="78" width="72" height="3" rx="1.5" fill="#C9A96E"/>
+</svg>
