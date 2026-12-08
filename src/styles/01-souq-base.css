@@ -4344,3 +4344,44 @@ html body.rx-list .products-grid .wishlist-btn{top:4px!important;left:8px!import
 .promo-dot:focus-visible{outline:2px solid #4A2C17;outline-offset:3px}
 @media(max-width:380px){.promo-dots{gap:7px;padding:6px 11px}.promo-dot{width:9px;height:9px}.promo-dot.on{width:26px;height:9px}}
 @media(prefers-reduced-motion:reduce){.promo-dot{transition:none}}
+
+/* ===== trust strip: بطاقتان في كل صف على الموبايل والتابلت، وخمسة على الشاشات الكبيرة ===== */
+@media(max-width:899px){
+  html body .trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html body .trust-strip .trust-item{min-width:0!important;justify-content:flex-start!important}
+  html body .trust-strip .trust-item:last-child,
+  html body .trust-strip .trust-item:last-child:nth-child(odd){grid-column:auto!important}
+}
+@media(max-width:400px){
+  html body .trust-strip{gap:8px!important}
+  html body .trust-item{padding:10px 8px!important;gap:8px!important;min-height:0!important;border-radius:16px!important}
+  html body .trust-item>i{flex:0 0 34px!important;width:34px!important;height:34px!important;font-size:14px!important}
+  html body .trust-item span{font-size:12px!important;line-height:1.35!important}
+  html body .trust-item small{font-size:10px!important;line-height:1.35!important}
+}
+
+/* ===== أيقونات التواصل: علامة كل تطبيق لوحدها بدون دائرة خلفية ===== */
+html body .store-social-links a i{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+  width:auto!important;height:auto!important;min-width:0!important;font-size:30px!important;line-height:1!important;color:#E7CF98!important}
+html body .store-social-links a[data-social="phone"] i{color:#E7CF98!important}
+html body .store-social-links a[data-social="whatsapp"] i{color:#25D366!important}
+html body .store-social-links a[data-social="facebook"] i{color:#3B8BFF!important}
+html body .store-social-links a[data-social="instagram"] i{color:#E1306C!important}
+html body .store-social-links a[data-social="email"] i{color:#F0655A!important}
+@media(max-width:400px){
+  html body .store-social-links{gap:6px!important}
+  html body .store-social-links a{min-width:52px!important;gap:5px!important}
+  html body .store-social-links a i{font-size:27px!important}
+  html body .store-social-links a span{font-size:11.5px!important}
+}
+/* أيقونات التواصل: شكل أحادي اللون بلون العلامة، بدون أي دائرة أو صورة خلفية */
+html body .store-social-links a i::before{background:none!important;background-color:currentColor!important;
+  -webkit-mask:var(--ic) center/contain no-repeat!important;mask:var(--ic) center/contain no-repeat!important}
+/* بانر تثبيت التطبيق: شريط داخل التدفق تحت الهيدر، لا يغطي أي محتوى أو أزرار */
+html body #mkInstall{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  z-index:auto!important;width:auto!important;max-width:none!important;margin:0 0 10px!important;border-radius:16px!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.18)!important;opacity:1!important;animation:none!important;visibility:visible!important}
+@media(max-width:899px){
+  html body #mkInstall{border-radius:14px!important;padding:8px 10px!important;font:800 12.5px Cairo,sans-serif!important}
+  html body #mkInstall button{padding:7px 12px!important;font-size:12px!important}
+}

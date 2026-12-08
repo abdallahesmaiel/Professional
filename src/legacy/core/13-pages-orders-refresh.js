@@ -19,6 +19,9 @@ function dealsCountdownText() {
 
 
 
+function cleanStoreSocialUrl(u){const v=String(u||'').trim().replace(/[?&]mibextid=[^&]*/g,'').replace(/[?&]+$/,'');return /^https?:\/\//i.test(v)?v:'';}
+
+function storeIntlPhone(raw){const d=String(raw||'').replace(/[^0-9]/g,'');if(!d)return '';if(d.length===12&&d.startsWith('20'))return '+'+d;if(d.length===11&&d.startsWith('0'))return '+20'+d.slice(1);if(d.length===10)return '+20'+d;return '+'+d;}
 function setupStoreSocialLinks(){
   const box=document.getElementById('storeSocialLinks');
   if(!box||!database) return;
@@ -27,12 +30,13 @@ function setupStoreSocialLinks(){
     const d=snap.val()||{};
     const phoneRaw=String(d.phone||'').trim();
     const phoneDigits=phoneRaw.replace(/[^0-9+]/g,'');
+    const phoneIntl=storeIntlPhone(phoneRaw);
     storeWhatsappNumber=String(d.whatsapp||'').replace(/[^0-9]/g,'');window.__waNum=storeWhatsappNumber;
     const links={
-      phone:phoneDigits?`tel:${phoneDigits}`:'',
+      phone:phoneIntl?`tel:${phoneIntl}`:'',
       whatsapp:d.whatsapp?`https://wa.me/${String(d.whatsapp).replace(/[^0-9]/g,'')}`:'',
-      facebook:/^https?:\/\//i.test(d.facebook||'')?d.facebook:'',
-      instagram:/^https?:\/\//i.test(d.instagram||'')?d.instagram:'',
+      facebook:cleanStoreSocialUrl(d.facebook),
+      instagram:cleanStoreSocialUrl(d.instagram),
       email:d.email?`mailto:${d.email}`:''
     };
     box.querySelectorAll('[data-social]').forEach(a=>{

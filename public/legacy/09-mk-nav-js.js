@@ -75,7 +75,8 @@ var dp=null;
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;try{if(localStorage.getItem('mk_inst')==='1')return}catch(x){}
  setTimeout(function(){if(!dp||$('#mkInstall'))return;var c=document.createElement('div');c.id='mkInstall';
   c.innerHTML='<span>📲 ثبّتي المتجر كتطبيق على موبايلك</span><button data-i>تثبيت</button><button data-x aria-label="إغلاق">✕</button>';
-  document.body.appendChild(c);
+  var host=document.querySelector('.main-content')||document.body;
+  host.insertBefore(c,host.firstChild);
   c.querySelector('[data-i]').onclick=function(){dp.prompt();dp.userChoice.finally(function(){c.remove();dp=null})};
   c.querySelector('[data-x]').onclick=function(){c.remove();try{localStorage.setItem('mk_inst','1')}catch(x){}};
  },6000)});
