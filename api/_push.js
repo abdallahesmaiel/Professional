@@ -58,7 +58,8 @@ function payloadFor(order, orderId) {
       status: String(order.status || 'pending'),
       notificationId: 'order-' + orderId,
       tag: 'order-' + orderId,
-      icon: './icon-192.png'
+      icon: 'https://professional-rose.vercel.app/brand-badge.png',
+      badge: 'https://professional-rose.vercel.app/notification-badge-96.png'
     }
   };
 }
