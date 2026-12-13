@@ -194,3 +194,31 @@ init();
   else all();
   [1200, 3000, 6500, 9000].forEach(function (t) { setTimeout(all, t); });
 })();
+
+
+/* الموافقة على الشروط جوه نموذج الطلب: زرار الإرسال ما يشتغلش غير بعد ما العميل يعلّم */
+(function () {
+  if (window.__ckTermsGate) return;
+  window.__ckTermsGate = true;
+  var KEY = 'professional_auth_terms_v1';
+  function sync() {
+    var cb = document.getElementById('ckTermsConsent');
+    var btn = document.getElementById('confirmOrder');
+    if (!cb || !btn) return;
+    var on = !!cb.checked;
+    if (btn.disabled === on) btn.disabled = !on;
+    btn.style.opacity = on ? '' : '.55';
+    btn.style.cursor = on ? '' : 'not-allowed';
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'ckTermsConsent') return;
+    if (e.target.checked) { try { localStorage.setItem(KEY, 'accepted'); } catch (x) {} }
+    sync();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#ckNext,[data-goto],#ckBack')) setTimeout(sync, 60);
+  }, true);
+  var ov = document.getElementById('checkoutModalOverlay');
+  if (ov && window.MutationObserver) new MutationObserver(sync).observe(ov, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();
