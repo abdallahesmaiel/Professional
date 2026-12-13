@@ -160,3 +160,37 @@ init();
   window.addEventListener('pageshow', update);
   update();
 })();
+
+
+/* الموبايل: البحث والفلتر والمنتجات أول حاجة في الصفحة، قبل البانر والأقسام */
+(function () {
+  if (window.__mobileHomeOrder) return;
+  window.__mobileHomeOrder = true;
+  function apply() {
+    if (!matchMedia('(max-width:640px)').matches) return;
+    var hp = document.getElementById('homePage');
+    if (!hp) return;
+    var first = hp.firstElementChild;
+    ['#searchResultsHeading', '#storeFilterBar', '#productsContainer', '#loadMoreWrap'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el && el.parentElement === hp && first) hp.insertBefore(el, first);
+    });
+  }
+  function banner() {
+    if (!matchMedia('(max-width:640px)').matches) return;
+    var el = document.getElementById('mkInstall');
+    if (!el) return;
+    var cards = document.querySelectorAll('#productsContainer .product-card');
+    if (cards.length < 2) return;
+    var top0 = cards[0].offsetTop, next = null;
+    for (var i = 1; i < cards.length; i++) { if (cards[i].offsetTop > top0) { next = cards[i]; break; } }
+    if (!next) next = cards[cards.length - 1].nextElementSibling;
+    if (next === el) return;
+    if (next && next.parentNode) next.parentNode.insertBefore(el, next);
+    else cards[cards.length - 1].parentNode.appendChild(el);
+  }
+  function all() { apply(); banner(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all);
+  else all();
+  [1200, 3000, 6500, 9000].forEach(function (t) { setTimeout(all, t); });
+})();

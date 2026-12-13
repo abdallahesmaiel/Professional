@@ -347,13 +347,13 @@ function renderHomeProducts() {
     const highlightClass = isHighlighted ? 'highlighted-product' : '';
     
     return `
-      <div class="product-card ${highlightClass}" id="product-${p.id}" 
+      <div class="product-card ${highlightClass}" id="product-${p.id}" data-card-id="${p.id}" 
         style="${isHighlighted ? 'border-color: var(--accent); box-shadow: 0 0 0 4px rgba(201,169,110,0.4), 0 8px 28px rgba(201,169,110,0.2); transition: all 0.5s ease;' : ''}">
         <button class="wishlist-btn ${inWishlist ? 'active' : ''}" data-wishlist-id="${p.id}">
           <i class="fa-${inWishlist ? 'solid' : 'regular'} fa-heart"></i>
         </button>
         <div class="product-img-wrap" onclick="window.openProductDetail('${p.id}')">
-          ${hi ? `<img src="${img}" alt="${escapeStoreHtml(p.name || '')}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
+          ${hi ? `<img src="${img}" width="200" height="200" alt="${escapeStoreHtml(p.name || '')}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
           <i class="fas ${p.icon || 'fa-box'} product-img-placeholder" style="${hi ? 'display:none;' : ''}"></i>
           ${pi.hasDiscount ? `<span class="discount-badge"><i class="fa-solid fa-tag"></i> ${pi.discountLabel}</span>` : ''}
 
@@ -713,3 +713,20 @@ window.resetAllFilters = function() {
   renderHomeProducts();
 };
 
+
+
+/* الضغط على أي حتة في الكارت يفتح المنتج، مش الصورة بس */
+(function () {
+  if (window.__cardTapBound) return;
+  window.__cardTapBound = true;
+  document.addEventListener('click', function (e) {
+    var card = e.target && e.target.closest ? e.target.closest('.product-card') : null;
+    if (!card) return;
+    if (e.target.closest('.product-img-wrap, .add-btn, .wishlist-btn, .compare-btn-mini, button, a, input, select')) return;
+    var id = card.getAttribute('data-card-id');
+    if (id && typeof window.openProductDetail === 'function') {
+      e.preventDefault();
+      window.openProductDetail(id);
+    }
+  }, false);
+})();
