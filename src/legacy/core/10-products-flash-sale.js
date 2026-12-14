@@ -628,15 +628,14 @@ function updateFlashSaleTimer() {
   const fsMinutes = document.getElementById('fsMinutes');
   const fsSeconds = document.getElementById('fsSeconds');
   
-  const put = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
-  put(fsDays, String(days).padStart(2, '0'));
-  put(fsHours, String(hours).padStart(2, '0'));
-  put(fsMinutes, String(minutes).padStart(2, '0'));
-  put(fsSeconds, String(seconds).padStart(2, '0'));
+  if (fsDays) fsDays.textContent = String(days).padStart(2, '0');
+  if (fsHours) fsHours.textContent = String(hours).padStart(2, '0');
+  if (fsMinutes) fsMinutes.textContent = String(minutes).padStart(2, '0');
+  if (fsSeconds) fsSeconds.textContent = String(seconds).padStart(2, '0');
   
   // عند انتهاء الوقت المحدد في قاعدة البيانات: يختفي العرض ولا يُعاد تشغيله تلقائياً.
   if (diff <= 0) updateFlashSaleDisplay();
 }
 
-window.__tick(() => { if (document.visibilityState !== 'hidden') updateFlashSaleTimer(); }, 1000);
+window.__tick(updateFlashSaleTimer, 1000);
 

@@ -827,25 +827,3 @@ html body a,html body button,html body [role=button],html body .nav-item,html bo
 /* v17: دوران الإضاءة في الهيرو كان بيعيد رسم الشريط كله كل فريم (تقطيع). نرفعه لطبقة خاصة، الشكل ثابت. */
 body .hero-banner{isolation:isolate;transform:translateZ(0)}
 body .hero-banner::before{will-change:transform;transform:translateZ(0)}
-
-/* ===== تحسينات الموبايل 2026: المنتجات في أول الشاشة + هيدر أنحف ===== */
-@media (max-width:640px){
-  #homePage .hero-banner{padding:14px 16px !important;min-height:0 !important;height:auto !important}
-  #homePage .hero-banner .hero-image,
-  #homePage .hero-banner .hero-perks,
-  #homePage .hero-banner .hero-desc{display:none !important}
-  #homePage .hero-banner .hero-title{font-size:18px !important;line-height:1.4 !important;margin:2px 0 6px !important}
-  #homePage .hero-banner .hero-badge{font-size:11px !important;padding:3px 9px !important}
-  #homePage .hero-banner .hero-btn{padding:8px 16px !important;font-size:12.5px !important}
-
-  html.sx-scrolled body .top-bar .brand-name,
-  html.sx-scrolled body .top-bar .sub,
-  html.sx-scrolled body .top-bar .sub-en{display:none !important}
-  html.sx-scrolled body .top-bar{padding-top:4px !important;padding-bottom:4px !important}
-  html.sx-scrolled body .top-bar .search-container{margin-top:0 !important}
-  html.sx-scrolled body .top-bar .lang-switcher{display:none !important}
-  html.sx-scrolled body .top-bar .cart-label{display:none !important}
-  /* بانر التثبيت بعد أول صف منتجات: ياخد عرض الصف كامل جوه الجريد */
-  html body #productsContainer > #mkInstall{grid-column:1/-1 !important;margin:8px 0 4px !important}
-
-}
