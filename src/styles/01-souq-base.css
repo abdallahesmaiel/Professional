@@ -2220,9 +2220,6 @@ body.product-modal-open{
 
 /* ===== Login consent + privacy/terms page ===== */
 .auth-consent-box{margin-top:14px;padding:12px 13px;border:1px solid rgba(201,169,110,.28);border-radius:14px;background:linear-gradient(135deg,#fffdf9,#fbf4e8);}
-.ck-terms-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;color:var(--primary-dark);font-size:12px;line-height:1.9;font-weight:700;margin:12px 0 4px;padding:10px 12px;border:1px solid #e6dcc8;border-radius:14px;background:#fffdf7;}
-.ck-terms-row input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:0 0 20px;cursor:pointer;}
-html.sx-dark .ck-terms-row{background:#241708;border-color:#3d2a14;color:#F5EBDA}
 .auth-consent-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;color:var(--primary-dark);font-size:12px;line-height:1.9;font-weight:700;}
 .auth-consent-row input{width:19px;height:19px;accent-color:var(--accent);margin-top:3px;flex:0 0 19px;cursor:pointer;}
 .auth-consent-links{display:inline;}

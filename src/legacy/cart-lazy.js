@@ -351,7 +351,10 @@ function openCheckoutModal(options = {}) {
     NotificationSystem.warning('السلة فارغة'); 
     return; 
   }
-  // الموافقة على الشروط بقت جوه خطوة المراجعة في نموذج الطلب نفسه (مش مودال منفصل قبل الفتح)
+  if (!options.skipAuth && !isAuthTermsAccepted()) {
+    openAuthModal({ resume: { type: 'checkout' } });
+    return;
+  }
   resetPaymentSelection();
   removeCoupon();
   if (!$('#checkoutModalOverlay')?.classList.contains('show')) pushStoreLayerHistory('checkout');
