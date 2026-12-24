@@ -4,7 +4,7 @@
 // Body: { orderId, phone, items:[{productId, quantity}], reason, details }
 const crypto = require('crypto');
 const { botToken, dbGet } = require('./_push');
-const { dbPatch } = require('./_admin_db');
+const { dbPatch, dbRead } = require('./_admin_db');
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -79,29 +79,74 @@ module.exports = async function handler(req, res) {
       byId.set(id, prev);
     });
 
-    const requestedById = new Map();
+    // ===== حماية من التكرار والعبث =====
+    // العميل مالوش حساب، فالحماية هنا: طلب مفتوح واحد لكل طلب، وحد أقصى في اليوم،
+    // ومنع استرجاع نفس الكمية مرتين.
+    //
+    // مفتاح الطلب حتمي (rq_<orderId>) مش عشوائي: القراءة ثم الكتابة مش ذرّية، فلو العميل
+    // دوس مرتين بسرعة (أو الشبكة بطيئة) الاتنين كانوا بيعدّوا الفحص ويتعمل طلبين.
+    // بمفتاح ثابت الكتابة التانية بتستبدل الأولى، فمستحيل يبقى فيه أكتر من طلب واحد لنفس الطلب.
+    const reqId = 'rq_' + orderId;
+    const existing = await dbRead('returnRequests/' + reqId);
+    const existingStatus = existing ? String(existing.status || 'pending').toLowerCase() : '';
+    if (existing && (existingStatus === 'pending' || existingStatus === 'approved' || existingStatus === 'processing' || existingStatus === 'in_progress')) {
+      throw fail(409, 'duplicate_request', 'عندك طلب استرجاع مفتوح للطلب ده — استنى رد المتجر عليه الأول، ولو عايز تعدّله كلمنا');
+    }
+    if (existing && existingStatus === 'completed') {
+      throw fail(409, 'already_returned', 'الطلب ده اتعمله استرجاع والمبلغ رجع خلاص');
+    }
+
+    const allRaw = (await dbRead('returnRequests')) || {};
+    const allReqs = Object.keys(allRaw).map((k) => Object.assign({ id: k }, allRaw[k] || {}));
+    const OPEN_STATES = ['pending', 'approved', 'processing', 'in_progress'];
+    const forOrder = allReqs.filter((r) => String(r.orderId || '') === orderId);
+    // توافق للخلف: طلبات قديمة اتعملت بمفاتيح عشوائية قبل المفتاح الحتمي.
+    if (forOrder.some((r) => r.id !== reqId && OPEN_STATES.includes(String(r.status || 'pending').toLowerCase()))) {
+      throw fail(409, 'duplicate_request', 'عندك طلب استرجاع مفتوح للطلب ده — استنى رد المتجر عليه الأول');
+    }
+    const dayAgo = Date.now() - WINDOW_MS;
+    if (forOrder.filter((r) => (num(r.requestedAt) || 0) >= dayAgo).length >= 3) {
+      throw fail(429, 'too_many_order_requests', 'عدّيت حد طلبات الاسترجاع للطلب ده (3 في اليوم) — كلم المتجر');
+    }
+    const phoneToday = allReqs.filter(
+      (r) => String(r.phone || '').trim() === phone && (num(r.requestedAt) || 0) >= dayAgo);
+    if (phoneToday.length >= 5) {
+      throw fail(429, 'too_many_phone_requests', 'عدّيت حد طلبات الاسترجاع النهاردة — جرّب تاني بعد شوية');
+    }
+    // الكميات المعتمدة/المكتملة قبل كده ما تتطلبش تاني
+    const alreadyQty = new Map();
+    for (const r of forOrder) {
+      const st = String(r.status || '').toLowerCase();
+      if (st !== 'approved' && st !== 'completed') continue;
+      for (const it of (Array.isArray(r.items) ? r.items : [])) {
+        const pid = String((it && it.productId) || '');
+        if (!pid) continue;
+        alreadyQty.set(pid, (alreadyQty.get(pid) || 0) + (num(it.quantity) || 0));
+      }
+    }
+
+    const items = [];
+    let total = 0;
     for (const it of rawItems) {
       const id = String(it && it.productId || '');
       const qty = Math.floor(Number(it && it.quantity));
       const src = byId.get(id);
       if (!src) throw fail(400, 'bad_item', 'منتج غير موجود في الطلب');
       if (!(qty >= 1)) throw fail(400, 'bad_qty', 'اختر كمية صحيحة');
-      const requested = (requestedById.get(id) || 0) + qty;
-      if (requested > src.max) throw fail(400, 'qty_exceeded', `الكمية المطلوبة من "${src.name}" أكبر من المتاح`);
-      requestedById.set(id, requested);
-    }
-
-    const items = [];
-    let total = 0;
-    for (const [id, qty] of requestedById) {
-      const src = byId.get(id);
+      const remaining = src.max - (alreadyQty.get(id) || 0);
+      if (remaining <= 0) {
+        throw fail(409, 'already_returned', `"${src.name}" اتعمل له استرجاع قبل كده`);
+      }
+      if (qty > remaining) {
+        throw fail(400, 'qty_exceeded', `الكمية المطلوبة من "${src.name}" أكبر من المتاح (${remaining})`);
+      }
       const line = round2(src.price * qty);
       total = round2(total + line);
       items.push({ productId: id, name: src.name, quantity: qty, price: src.price });
     }
 
     const now = Date.now();
-    const id = '-N' + now.toString(36) + crypto.randomBytes(6).toString('hex');
+    const id = reqId;
     const invoice = String(order.invoiceCode || order.invoiceNumber || orderId);
     const shortInvoice = invoice.length > 8 ? invoice.slice(-8) : invoice;
     const phoneHash = crypto.createHash('sha256').update(phone).digest('hex');
@@ -123,7 +168,7 @@ module.exports = async function handler(req, res) {
       source: 'app',
     };
 
-    await dbPatch({
+    const updates = {
       [`returnRequests/${id}`]: request,
       [`returnRequestIndex/${phoneHash}/${id}`]: {
         orderId,
@@ -134,7 +179,15 @@ module.exports = async function handler(req, res) {
         items,
         requestedAt: now,
       },
-    });
+    };
+    // طلب مرفوض قديم على نفس المفتاح: بنحفظه في الأرشيف في نفس الكتابة الذرّية قبل ما نستبدله،
+    // عشان سجل المتجر مايضيعش.
+    if (existing && existingStatus === 'rejected') {
+      const archId = 'arch_' + orderId + '_' + (num(existing.requestedAt) || now);
+      updates['returnRequests/' + archId] =
+        Object.assign({}, existing, { archivedAt: now, archivedReason: 'resubmitted' });
+    }
+    await dbPatch(updates);
 
     res.status(200).json({ ok: true, id, total, orderId });
   } catch (e) {
