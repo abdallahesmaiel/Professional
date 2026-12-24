@@ -32,13 +32,24 @@ module.exports = async function handler(req, res) {
       throw fail(409, 'not_cancellable', 'الطلب اتقبل خلاص، مينفعش يتلغي من التطبيق — كلم المتجر');
     }
 
-    const updates = { ['orders/' + orderId]: null };
-    const items = Array.isArray(order.items) ? order.items : [];
-    const vendors = new Set(items.map((it) => it && it.vendorId).filter(Boolean));
-    vendors.forEach((v) => { updates[`vendorOrders/${v}/${orderId}`] = null; });
+    // مهم: كل كتابة لوحدها. لو جمعناهم في multi-path update واحد والـrules رفضت مسار
+    // واحد، الـupdate كله بيفشل ومفيش حاجة بتتحذف. حذف الطلب نفسه هو اللي بيحدد النجاح،
+    // وحذف نسخة التاجر best-effort (الـrules بتسمح بحذفها بس لو حالتها pending).
+    await dbPatch({ ['orders/' + orderId]: null });
 
-    await dbPatch(updates);
-    res.status(200).json({ ok: true, orderId });
+    const items = Array.isArray(order.items) ? order.items : [];
+    const vendors = [...new Set(items.map((it) => it && it.vendorId).filter(Boolean))];
+    let vendorCleared = true;
+    for (const v of vendors) {
+      try {
+        await dbPatch({ [`vendorOrders/${v}/${orderId}`]: null });
+      } catch (e) {
+        vendorCleared = false;
+        console.warn('vendorOrders cleanup skipped', v, e && e.message, e && e.detail);
+      }
+    }
+
+    res.status(200).json({ ok: true, orderId, vendorCleared });
   } catch (e) {
     const status = e && e.status && e.status >= 400 && e.status < 600 ? e.status : 500;
     if (status >= 500) console.error('cancel-order error', e && e.message);
