@@ -84,6 +84,11 @@ function renderCartPage() {
             <div class="breakdown-row total"><span>💰 الإجمالي:</span><span>${gt.toFixed(2)} ج</span></div>
             ${o.requiresDeposit && o.depositPaid ? `<div class="breakdown-row"><span>✅ المدفوع (إثبات الجدية):</span><span>${Number(o.depositPaidAmount ?? o.depositAmount ?? 0).toFixed(2)} ج</span></div><div class="breakdown-row total"><span>🧾 المتبقي عند الاستلام:</span><span>${Math.max(0, gt - Number(o.depositPaidAmount ?? o.depositAmount ?? 0)).toFixed(2)} ج</span></div>` : ''}
             ${o.requiresDeposit && !o.depositPaid ? `<div class="breakdown-row"><span>⏳ إثبات الجدية:</span><span>بانتظار تحويل ${Number(o.depositAmount || 0).toFixed(2)} ج</span></div>` : ''}
+            ${(o.paymentMethod && o.paymentMethod !== 'cod') ? (o.paymentConfirmed
+              ? (Number(o.paymentConfirmedAmount || 0) >= gt
+                  ? `<div class="breakdown-row"><span>✅ الدفع (${pm.name}):</span><span>تم استلام المبلغ كامل</span></div>`
+                  : `<div class="breakdown-row"><span>💳 الدفع (${pm.name}):</span><span>تم استلام ${Number(o.paymentConfirmedAmount || 0).toFixed(2)} من ${gt.toFixed(2)} ج</span></div>`)
+              : `<div class="breakdown-row"><span>⏳ الدفع (${pm.name}):</span><span>جاري تأكيد الدفع أولاً</span></div>`) : ''}
           </div>
           
           ${o.recipientName ? `<p><strong>المستلم:</strong> ${escapeStoreHtml(o.recipientName)}</p>` : ''}
