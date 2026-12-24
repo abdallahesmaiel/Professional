@@ -1,30 +1,70 @@
-// كتابة على Realtime Database بصلاحية service account (بتتجاوز قواعد الأمان زي Admin SDK).
-// بنستخدمها للحاجات اللي العميل لازم يعملها من غير تسجيل دخول (زي طلب الاسترجاع).
+// كتابة/قراءة على Realtime Database من السيرفر.
+//
+// قواعد RTDB عند المتجر بتحصر الكتابة على orders/returnRequests/returnRequestIndex/contactMessages
+// على حسابين أدمن بالـuid. وحساب البوت (ORDER_BOT_EMAIL) هو واحد منهم — عشان كده place-order
+// بيقدر يكتب. فالكتابة هنا بتتم بنفس توكن البوت (?auth=<idToken>)، ولو فشلت بنجرب
+// service account (بيتجاوز القواعد لو الـkey له صلاحية Firebase Realtime Database Admin).
+const { botToken } = require('./_push');
 const { serviceToken, DB_SCOPE } = require('./_fcm');
 
 const DB = 'https://rashfa-9d95d-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-/// updates: { 'path/to/node': value, ... } — قيمة null بتحذف.
-async function dbPatch(updates) {
-  const { token } = await serviceToken(DB_SCOPE);
-  const r = await fetch(`${DB}/.json?access_token=${token}`, {
+async function patchWith(query) {
+  const r = await fetch(`${DB}/.json${query}`, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(updates),
   });
-  if (!r.ok) {
-    const t = await r.text().catch(() => '');
-    throw Object.assign(new Error('db_write_' + r.status), { status: 502, detail: t.slice(0, 200) });
-  }
-  return true;
+  return r;
 }
 
-async function dbRead(path, accessToken) {
-  const q = accessToken ? `?access_token=${accessToken}` : '.json';
-  const url = accessToken ? `${DB}/${path}.json?access_token=${accessToken}` : `${DB}/${path}.json`;
-  const r = await fetch(url);
-  if (!r.ok) return null;
-  return r.json();
+/// updates: { 'path/to/node': value } — قيمة null بتحذف.
+async function dbPatch(updates) {
+  const body = JSON.stringify(updates);
+  const attempts = [];
+
+  // 1) توكن البوت (نفس اللي بيستخدمه place-order)
+  try {
+    const idToken = await botToken();
+    const r = await fetch(`${DB}/.json?auth=${idToken}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+    if (r.ok) return true;
+    attempts.push('bot_' + r.status);
+  } catch (e) {
+    attempts.push('bot_' + ((e && e.message) || 'error'));
+  }
+
+  // 2) service account
+  try {
+    const { token } = await serviceToken(DB_SCOPE);
+    const r = await fetch(`${DB}/.json?access_token=${token}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+    if (r.ok) return true;
+    attempts.push('sa_' + r.status);
+  } catch (e) {
+    attempts.push('sa_' + ((e && e.message) || 'error'));
+  }
+
+  throw Object.assign(new Error('db_write_failed'), { status: 502, detail: attempts.join(',') });
+}
+
+async function dbRead(path) {
+  try {
+    const idToken = await botToken();
+    const r = await fetch(`${DB}/${path}.json?auth=${idToken}`);
+    if (r.ok) return r.json();
+  } catch (_) {}
+  try {
+    const { token } = await serviceToken(DB_SCOPE);
+    const r = await fetch(`${DB}/${path}.json?access_token=${token}`);
+    if (r.ok) return r.json();
+  } catch (_) {}
+  return null;
 }
 
 module.exports = { dbPatch, dbRead, DB };
