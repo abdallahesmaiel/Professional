@@ -6,6 +6,7 @@ const crypto = require('crypto');
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
+const DB_SCOPE = 'https://www.googleapis.com/auth/firebase.database';
 
 function serviceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -36,17 +37,19 @@ function fcmReady() {
 
 const b64url = (buf) => Buffer.from(buf).toString('base64url');
 
-let cache = { token: '', exp: 0, projectId: '' };
+let cache = { token: '', exp: 0, projectId: '', scope: '' };
+const dbCache = { token: '', exp: 0, scope: '' };
 
-async function accessToken() {
+async function serviceToken(scope) {
   const sa = serviceAccount();
-  if (!sa) throw Object.assign(new Error('fcm_not_configured'), { status: 503 });
+  if (!sa) throw Object.assign(new Error('service_account_not_configured'), { status: 503 });
+  const store = scope === DB_SCOPE ? dbCache : cache;
   const now = Math.floor(Date.now() / 1000);
-  if (cache.token && cache.exp - 90 > now) return cache;
+  if (store.token && store.exp - 90 > now) return { ...store, projectId: sa.projectId };
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(JSON.stringify({
     iss: sa.clientEmail,
-    scope: SCOPE,
+    scope,
     aud: TOKEN_URL,
     iat: now,
     exp: now + 3600,
@@ -67,12 +70,19 @@ async function accessToken() {
   if (!r.ok || !j.access_token) {
     throw Object.assign(new Error('fcm_auth_failed'), { status: 502, detail: j });
   }
-  cache = {
+  const fresh = {
     token: j.access_token,
     exp: now + (Number(j.expires_in) || 3600),
     projectId: sa.projectId,
+    scope,
   };
-  return cache;
+  if (scope === DB_SCOPE) { dbCache.token = fresh.token; dbCache.exp = fresh.exp; dbCache.scope = scope; }
+  else { cache = fresh; }
+  return fresh;
+}
+
+async function accessToken() {
+  return serviceToken(SCOPE);
 }
 
 // رسالة عربية واضحة لكل حالة — {id} بيتعوّض بآخر 6 أرقام من رقم الطلب.
@@ -157,4 +167,7 @@ async function sendOrderStatus({ orderId, status, token, reason }) {
   };
 }
 
-module.exports = { sendOrderStatus, buildMessage, fcmReady, statuses, shortId, accessToken };
+module.exports = {
+  sendOrderStatus, buildMessage, fcmReady, statuses, shortId, accessToken,
+  serviceToken, serviceAccount, DB_SCOPE,
+};
