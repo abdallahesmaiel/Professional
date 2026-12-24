@@ -95,6 +95,11 @@ const STATUS_MESSAGES = {
   delivered: { title: 'تم توصيل طلبك ✓', body: 'طلبك رقم {id} اتوصل. شكرًا ليك!' },
   cancelled: { title: 'تم إلغاء طلبك', body: 'طلبك رقم {id} اتلغى.' },
   returned: { title: 'تم استرجاع طلبك ↩️', body: 'تم استرجاع طلبك رقم {id}.' },
+  // حالات طلب الاسترجاع (بتتبعت من لوحة التحكم لما الأدمن يعتمد/يكمّل/يرفض)
+  return_pending: { title: 'طلب الاسترجاع وصلنا ↩️', body: 'استلمنا طلب استرجاع للطلب رقم {id} وهنراجعه في أقرب وقت.' },
+  return_approved: { title: 'تم اعتماد الاسترجاع ✅', body: 'طلب الاسترجاع للطلب رقم {id} اتوافق عليه، هنستلم المنتج ونرجّع المبلغ.' },
+  return_completed: { title: 'تم استرداد المبلغ 💰', body: 'اترجّع مبلغ الطلب رقم {id}. شكرًا ليك.' },
+  return_rejected: { title: 'تم رفض طلب الاسترجاع ❌', body: 'طلب الاسترجاع للطلب رقم {id} اترفض.' },
 };
 
 const statuses = () => Object.keys(STATUS_MESSAGES);
@@ -111,7 +116,9 @@ function buildMessage({ token, orderId, status, reason }) {
   if (!m) return null;
   const id = shortId(orderId);
   let body = m.body.replace('{id}', id);
-  if (status === 'rejected' && reason) body += ' السبب: ' + String(reason).slice(0, 120);
+  if ((status === 'rejected' || status === 'return_rejected') && reason) {
+    body += ' السبب: ' + String(reason).slice(0, 120);
+  }
   return {
     token,
     notification: { title: m.title, body },

@@ -36,8 +36,25 @@ async function verifyIdToken(idToken) {
   return u && u.localId ? String(u.localId) : null;
 }
 
+// اللوحة (moderrashfa.vercel.app) بتنادي الـendpoint من أصل تاني، وفيه هيدر authorization
+// فالبراوزر بيعمل preflight OPTIONS الأول. من غير الهيدرز دي الطلب بيتمنع قبل ما يتنفذ خالص.
+const ALLOWED_ORIGINS = ['https://moderrashfa.vercel.app', 'https://professional-rose.vercel.app'];
+
+function applyCors(req, res) {
+  const origin = String(req.headers.origin || '');
+  res.setHeader('Vary', 'Origin');
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  applyCors(req, res);
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
 
   // فحص سريع إن النشر والإعدادات شغالة (مفيهوش أي بيانات).
   if (req.method === 'GET') {
