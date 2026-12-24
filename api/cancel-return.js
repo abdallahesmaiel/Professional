@@ -3,9 +3,13 @@
 // Body: { requestId, phone }
 //   pending  → إلغاء (حذف الطلب والفهرس)
 //   rejected → حذف (مسحه من قائمة العميل)
-//   approved / completed → مرفوض: السجل المالي محفوظ عند المتجر (403/409 برسالة عربية)
+//   approved / completed → مرفوض: السجل المالي محفوظ عند المتجر (برسالة عربية)
+//
+// التحقق من الملكية بالـindex: returnRequestIndex/<sha256(phone)>/<requestId>.
+// السبب: البوت عنده صلاحية كتابة على returnRequests من غير قراءة، والـindex مسار عام
+// (نفس اللي التطبيق بيقرأه)، ووجود الطلب تحت هاش رقم العميل نفسه هو إثبات الملكية.
 const crypto = require('crypto');
-const { dbRead, dbPatch } = require('./_admin_db');
+const { dbPatch, dbReadPublic } = require('./_admin_db');
 
 function fail(status, code, message) {
   return Object.assign(new Error(code), { status, userMessage: message });
@@ -24,15 +28,12 @@ module.exports = async function handler(req, res) {
     if (!/^-?[A-Za-z0-9_-]{6,60}$/.test(requestId)) throw fail(400, 'bad_request_id', 'رقم طلب الاسترجاع غير صحيح');
     if (!/^01[0-9]{9}$/.test(phone)) throw fail(400, 'bad_phone', 'رقم الهاتف غير صحيح');
 
-    const all = (await dbRead('returnRequests')) || {};
-    const request = all[requestId];
-    if (!request) throw fail(404, 'request_not_found', 'طلب الاسترجاع مش موجود أو اتحذف قبل كده');
+    const phoneHash = crypto.createHash('sha256').update(phone).digest('hex');
+    const index = (await dbReadPublic('returnRequestIndex/' + phoneHash)) || {};
+    const entry = index[requestId];
+    if (!entry) throw fail(404, 'request_not_found', 'طلب الاسترجاع مش موجود أو اتحذف قبل كده');
 
-    if (String(request.phone || '').trim() !== phone) {
-      throw fail(403, 'phone_mismatch', 'رقم الهاتف مش مطابق لصاحب طلب الاسترجاع');
-    }
-
-    const status = String(request.status || 'pending').toLowerCase();
+    const status = String(entry.status || 'pending').toLowerCase();
     if (status !== 'pending' && status !== 'rejected') {
       throw fail(
         409,
@@ -42,10 +43,6 @@ module.exports = async function handler(req, res) {
           : 'طلب الاسترجاع اتوافق عليه، كلم المتجر لو عايز تلغيه'
       );
     }
-
-    const phoneHash = String(
-      request.phoneHash || crypto.createHash('sha256').update(phone).digest('hex')
-    );
 
     // كل مسار في كتابة لوحده: multi-path update ذرّي، ولو مسار واحد اترفض كله بيفشل.
     await dbPatch({ ['returnRequests/' + requestId]: null });

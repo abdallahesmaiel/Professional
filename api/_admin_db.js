@@ -67,4 +67,20 @@ async function dbRead(path) {
   return null;
 }
 
-module.exports = { dbPatch, dbRead, DB };
+/// قراءة مسار عام (زي returnRequestIndex): بتجرب توكن البوت، ولو اتفشلت بتقرأ من غير توكن.
+/// ليه؟ قواعد RTDB بتسمح للبوت بالكتابة على returnRequests لكن مش بالقراءة،
+/// والـindex مسار عام التطبيق نفسه بيقرأه من غير تسجيل دخول.
+async function dbReadPublic(path) {
+  try {
+    const idToken = await botToken();
+    const r = await fetch(`${DB}/${path}.json?auth=${idToken}`);
+    if (r.ok) return r.json();
+  } catch (_) {}
+  try {
+    const r = await fetch(`${DB}/${path}.json`);
+    if (r.ok) return r.json();
+  } catch (_) {}
+  return null;
+}
+
+module.exports = { dbPatch, dbRead, dbReadPublic, DB };
