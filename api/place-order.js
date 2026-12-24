@@ -71,6 +71,11 @@ module.exports = async function handler(req, res) {
     const zoneName = String(b.zoneName || '').slice(0, 100);
     const method = String(b.paymentMethod || '').trim();
     const couponCode = String(b.couponCode || '').toUpperCase().trim();
+    // توكن FCM بتاع جهاز العميل — بيتبعت مع الطلب عشان نقدر نبلّغه بتغيّر الحالة
+    // والتطبيق مقفول (api/notify-order.js). لو مش موجود أو مش صالح، الطلب بيكمل عادي.
+    const fcmToken = String(b.customerFcmToken || '').trim().slice(0, 400);
+    const fcmValid = /^[A-Za-z0-9_:\-]{20,400}$/.test(fcmToken);
+    const pushPlatform = String(b.platform || 'android').slice(0, 20);
     const rawItems = Array.isArray(b.items) ? b.items : [];
     if (!name || name.length > 100 || !address || address.length > 400) throw fail(400, 'bad_fields', 'بيانات الطلب ناقصة');
     if (!/^01[0-9]{9}$/.test(phone)) throw fail(400, 'bad_phone', 'رقم هاتف غير صحيح');
@@ -177,7 +182,8 @@ module.exports = async function handler(req, res) {
       ...(requiresDeposit ? { requiresDeposit: true, depositAmount: Math.min(zoneBase, total), depositPaid: false } : {}),
       codFee, total, recipientName: name, address, phone, paymentMethod: method,
       coupon: couponCode ? { code: couponCode, discount } : null,
-      status: 'pending', createdAt
+      status: 'pending', createdAt,
+      ...(fcmValid ? { customerFcmToken: fcmToken, pushPlatform } : {})
     };
     const updates = { ['orders/' + orderKey]: order, ['orderPhoneIndex/' + phoneHash]: { hasOrder: true, createdAt } };
     if (couponId) updates[`couponUses/${couponId}/${phoneHash}`] = { usedAt: createdAt };

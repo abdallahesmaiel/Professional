@@ -1,0 +1,160 @@
+// إرسال إشعارات FCM (HTTP v1) من غير أي مكتبة زيادة — توقيع JWT بـcrypto المدمج.
+// الإعداد (متغيرات بيئة على Vercel):
+//   FIREBASE_SERVICE_ACCOUNT = محتوى ملف service account JSON كامل (سطر واحد)
+//   أو FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY
+const crypto = require('crypto');
+
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
+
+function serviceAccount() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (raw && raw.trim().startsWith('{')) {
+    try {
+      const j = JSON.parse(raw);
+      if (j.client_email && j.private_key) {
+        return {
+          projectId: String(j.project_id || '').trim(),
+          clientEmail: String(j.client_email).trim(),
+          privateKey: String(j.private_key),
+        };
+      }
+    } catch (e) { /* تحت، بنجرب المتغيرات المنفصلة */ }
+  }
+  const projectId = String(process.env.FIREBASE_PROJECT_ID || '').trim();
+  const clientEmail = String(process.env.FIREBASE_CLIENT_EMAIL || '').trim();
+  let privateKey = String(process.env.FIREBASE_PRIVATE_KEY || '');
+  if (privateKey.includes('\\n')) privateKey = privateKey.replace(/\\n/g, '\n');
+  if (projectId && clientEmail && privateKey) return { projectId, clientEmail, privateKey };
+  return null;
+}
+
+function fcmReady() {
+  const sa = serviceAccount();
+  return !!(sa && sa.projectId && sa.clientEmail && sa.privateKey);
+}
+
+const b64url = (buf) => Buffer.from(buf).toString('base64url');
+
+let cache = { token: '', exp: 0, projectId: '' };
+
+async function accessToken() {
+  const sa = serviceAccount();
+  if (!sa) throw Object.assign(new Error('fcm_not_configured'), { status: 503 });
+  const now = Math.floor(Date.now() / 1000);
+  if (cache.token && cache.exp - 90 > now) return cache;
+  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claims = b64url(JSON.stringify({
+    iss: sa.clientEmail,
+    scope: SCOPE,
+    aud: TOKEN_URL,
+    iat: now,
+    exp: now + 3600,
+  }));
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(header + '.' + claims);
+  const assertion = header + '.' + claims + '.' + signer.sign(sa.privateKey).toString('base64url');
+
+  const r = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion,
+    }).toString(),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) {
+    throw Object.assign(new Error('fcm_auth_failed'), { status: 502, detail: j });
+  }
+  cache = {
+    token: j.access_token,
+    exp: now + (Number(j.expires_in) || 3600),
+    projectId: sa.projectId,
+  };
+  return cache;
+}
+
+// رسالة عربية واضحة لكل حالة — {id} بيتعوّض بآخر 6 أرقام من رقم الطلب.
+const STATUS_MESSAGES = {
+  pending: { title: 'تم استلام طلبك ⏳', body: 'طلبك رقم {id} وصلنا وهنراجعه حالًا.' },
+  accepted: { title: 'تم قبول طلبك ✅', body: 'طلبك رقم {id} اتقبل وجاري تجهيزه.' },
+  rejected: { title: 'تم رفض طلبك ❌', body: 'طلبك رقم {id} اترفض. لو محتاج تعرف السبب كلمنا.' },
+  delivering: { title: 'طلبك في الطريق 🚚', body: 'جاري توصيل طلبك رقم {id} النهاردة.' },
+  shipped: { title: 'تم شحن طلبك 📦', body: 'طلبك رقم {id} اتشحن وجاي في الطريق.' },
+  delivered: { title: 'تم توصيل طلبك ✓', body: 'طلبك رقم {id} اتوصل. شكرًا ليك!' },
+  cancelled: { title: 'تم إلغاء طلبك', body: 'طلبك رقم {id} اتلغى.' },
+  returned: { title: 'تم استرجاع طلبك ↩️', body: 'تم استرجاع طلبك رقم {id}.' },
+};
+
+const statuses = () => Object.keys(STATUS_MESSAGES);
+
+function shortId(orderId) {
+  const s = String(orderId || '');
+  const digits = s.replace(/[^0-9]/g, '');
+  // رقم قصير يقرأه العميل بسهولة: آخر 6 أرقام، وإلا آخر 6 حروف من رقم الطلب.
+  return digits.length >= 5 ? digits.slice(-6) : s.replace(/^-/, '').slice(-6);
+}
+
+function buildMessage({ token, orderId, status, reason }) {
+  const m = STATUS_MESSAGES[status];
+  if (!m) return null;
+  const id = shortId(orderId);
+  let body = m.body.replace('{id}', id);
+  if (status === 'rejected' && reason) body += ' السبب: ' + String(reason).slice(0, 120);
+  return {
+    token,
+    notification: { title: m.title, body },
+    data: {
+      orderId: String(orderId),
+      status: String(status),
+      type: 'order-status',
+      title: m.title,
+      body,
+      click_action: 'FLUTTER_NOTIFICATION_CLICK',
+    },
+    android: {
+      priority: 'high',
+      notification: {
+        channel_id: 'souq_orders',
+        icon: 'ic_stat_souq',
+        color: '#C9A96E',
+        sound: 'default',
+        default_sound: true,
+        default_vibrate_timings: true,
+        tag: 'order-' + orderId,
+      },
+    },
+  };
+}
+
+async function sendOrderStatus({ orderId, status, token, reason }) {
+  if (!fcmReady()) return { ok: false, sent: false, reason: 'fcm_not_configured' };
+  if (!token) return { ok: false, sent: false, reason: 'no_token' };
+  const message = buildMessage({ token, orderId, status, reason });
+  if (!message) return { ok: false, sent: false, reason: 'bad_status' };
+  const auth = await accessToken();
+  const url = `https://fcm.googleapis.com/v1/projects/${auth.projectId}/messages:send`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + auth.token,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ message }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return { ok: true, sent: true, messageId: (j && j.name) || '' };
+  const errCode = (j && j.error && j.error.details && j.error.details[0] && j.error.details[0].errorCode) || '';
+  const unregistered = r.status === 404 || errCode === 'UNREGISTERED' || errCode === 'NOT_FOUND';
+  return {
+    ok: false,
+    sent: false,
+    reason: unregistered ? 'unregistered' : 'fcm_error',
+    status: r.status,
+    error: (j && j.error && j.error.message) || '',
+    errorCode: errCode,
+  };
+}
+
+module.exports = { sendOrderStatus, buildMessage, fcmReady, statuses, shortId, accessToken };
