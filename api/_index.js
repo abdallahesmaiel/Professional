@@ -36,12 +36,20 @@ function legacyKeyFor(phone) {
   return crypto.createHash('sha256').update(p).digest('hex');
 }
 
-/// فهرس بلا بيانات حساسة: orderId + status + requestedAt بس.
+/// مدخل الفهرس.
+/// ملاحظة مهمة: قواعد Firebase فيها .validate على المسار ده بيرفض أي مدخل ناقص
+/// (اتأكدنا عمليًا: مدخل بـ3 حقول بس بيرجع 401 Permission denied، والشكل القديم الكامل بيعدّي).
+/// فبنكتب نفس الشكل القديم، والحماية بقت من المفتاح نفسه (HMAC) + إن واجهة العميل
+/// (api/my-returns) بترجع 3 حقول بس.
 function indexEntry(request) {
   const r = request || {};
   return {
     orderId: String(r.orderId || ''),
+    invoiceCode: String(r.invoiceCode || ''),
     status: String(r.status || 'pending'),
+    total: Number(r.total) || 0,
+    refundTotal: Number(r.refundTotal || r.total) || 0,
+    items: Array.isArray(r.items) ? r.items : [],
     requestedAt: Number(r.requestedAt) || Date.now(),
   };
 }

@@ -172,7 +172,7 @@ module.exports = async function handler(req, res) {
 
     const updates = {
       [`returnRequests/${id}`]: request,
-      // الفهرس العام: orderId + status + requestedAt بس (مفيش فاتورة ولا أصناف ولا مبالغ).
+      // مدخل الفهرس (نفس شكل القواعد ما بتطلبه) — المفتاح نفسه بقى HMAC مش قابل للتخمين.
       [`returnRequestIndex/${phoneHash}/${id}`]: indexEntry(request),
     };
     // طلب مرفوض قديم على نفس المفتاح: بنحفظه في الأرشيف في نفس الكتابة الذرّية قبل ما نستبدله،
