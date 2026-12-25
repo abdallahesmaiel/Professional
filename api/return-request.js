@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const { botToken, dbGet } = require('./_push');
 const { dbPatch, dbReadPublic } = require('./_admin_db');
+const { keyFor, indexEntry } = require('./_index');
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -84,7 +85,9 @@ module.exports = async function handler(req, res) {
     // لأن قواعد RTDB بتسمح للبوت بالكتابة على returnRequests من غير قراءة.
     // والمفتاح حتمي (rq_<orderId>) مش عشوائي: القراءة ثم الكتابة مش ذرّية، فدوسة مزدوجة
     // أو شبكة بطيئة كانت بتعدّي الفحص وتعمل طلبين. بالمفتاح الثابت التانية بتستبدل الأولى.
-    const phoneHash = crypto.createHash('sha256').update(phone).digest('hex');
+    // HMAC بسر السيرفر — مش sha256 خام (كان سهل التخمين ويكشف طلبات العميل).
+    const phoneHash = keyFor(phone);
+    if (!phoneHash) throw fail(503, 'index_unavailable', 'خدمة الاسترجاع مش متاحة دلوقتي — كلم المتجر');
     const index = (await dbReadPublic('returnRequestIndex/' + phoneHash)) || {};
     const reqId = 'rq_' + orderId;
     const entry = index[reqId] || null;
@@ -169,15 +172,8 @@ module.exports = async function handler(req, res) {
 
     const updates = {
       [`returnRequests/${id}`]: request,
-      [`returnRequestIndex/${phoneHash}/${id}`]: {
-        orderId,
-        invoiceCode: shortInvoice,
-        status: 'pending',
-        total,
-        refundTotal: total,
-        items,
-        requestedAt: now,
-      },
+      // الفهرس العام: orderId + status + requestedAt بس (مفيش فاتورة ولا أصناف ولا مبالغ).
+      [`returnRequestIndex/${phoneHash}/${id}`]: indexEntry(request),
     };
     // طلب مرفوض قديم على نفس المفتاح: بنحفظه في الأرشيف في نفس الكتابة الذرّية قبل ما نستبدله،
     // عشان سجل المتجر مايضيعش.
