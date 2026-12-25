@@ -73,6 +73,19 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    // تصحيح أي سجل لسه شايل المفتاح القديم (sha256) عشان اللوحة تكتب على المسار الجديد.
+    for (const id of Object.keys(index)) {
+      try {
+        const rec = await dbReadAuth('returnRequests/' + id);
+        if (!rec || typeof rec !== 'object') continue;
+        if (String(rec.phoneHash || '') === phoneHash) continue;
+        await dbPatch({ [`returnRequests/${id}`]: Object.assign({}, rec, { phoneHash }) });
+        diag.phoneHashFixed++;
+      } catch (e) {
+        diag.errors.push('ph2:' + id);
+      }
+    }
+
     const returns = Object.keys(index).map((id) => {
       const e = index[id] || {};
       return {
