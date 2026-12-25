@@ -3,7 +3,7 @@
 // بيرجع بيانات أقل ما يمكن: id + orderId + status + requestedAt (مفيش فواتير ولا أصناف ولا مبالغ).
 // الفهرس مفتاحه HMAC-SHA256(phone) بسر السيرفر، فمش قابل للتخمين من بره.
 // بيعمل ترحيل كسول: لو العميل عنده فهرس قديم (sha256) بيتنقل للمفتاح الجديد وبيتمسح القديم.
-const { dbPatch, dbReadPublic } = require('./_admin_db');
+const { dbPatch, dbReadPublic, dbReadAuth } = require('./_admin_db');
 const { keyFor, legacyKeyFor, indexEntry } = require('./_index');
 
 function fail(status, code, message) {
@@ -47,9 +47,14 @@ module.exports = async function handler(req, res) {
           index = afterWrite;
           migrated = Object.keys(afterWrite).length;
           // نخلي سجل الطلب نفسه يشاور على المفتاح الجديد عشان اللوحة تكتب على المسار الصح.
+          // لازم نكتب السجل كله (الكتابة الجزئية بترفضها قواعد .validate).
           for (const id of ids) {
             try {
-              await dbPatch({ [`returnRequests/${id}/phoneHash`]: phoneHash });
+              const rec = await dbReadAuth('returnRequests/' + id);
+              if (!rec || typeof rec !== 'object') { diag.errors.push('rec:' + id); continue; }
+              if (String(rec.phoneHash || '') === phoneHash) { diag.phoneHashFixed++; continue; }
+              const updated = Object.assign({}, rec, { phoneHash });
+              await dbPatch({ [`returnRequests/${id}`]: updated });
               diag.phoneHashFixed++;
             } catch (e) {
               diag.errors.push('ph:' + id);

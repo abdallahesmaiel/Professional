@@ -83,4 +83,15 @@ async function dbReadPublic(path) {
   return null;
 }
 
-module.exports = { dbPatch, dbRead, dbReadPublic, DB };
+/// قراءة مسار محمي بتوكن البوت (زي returnRequests/<id>): البوت مش مسموح له يقرأ النود كله،
+/// لكن قراءة سجل واحد مسموحة.
+async function dbReadAuth(path) {
+  try {
+    const idToken = await botToken();
+    const r = await fetch(`${DB}/${path}.json?auth=${idToken}`);
+    if (r.ok) return r.json();
+  } catch (_) {}
+  return null;
+}
+
+module.exports = { dbPatch, dbRead, dbReadPublic, dbReadAuth, DB };
