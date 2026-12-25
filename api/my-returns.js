@@ -27,24 +27,43 @@ module.exports = async function handler(req, res) {
     let migrated = 0;
 
     // ترحيل كسول لأي عميل لسه على المفتاح القديم.
+    // كل خطوة لوحدها (مش multi-path ذرّي) عشان فشل مسار واحد ما يمنعش الباقي.
+    const diag = { wroteNew: false, phoneHashFixed: 0, deletedOld: 0, errors: [] };
     if (!Object.keys(index).length) {
       const legacy = legacyKeyFor(phone);
       const oldIndex = legacy ? ((await dbReadPublic('returnRequestIndex/' + legacy)) || {}) : {};
       const ids = Object.keys(oldIndex);
       if (ids.length) {
-        const updates = {};
-        for (const id of ids) {
-          updates[`returnRequestIndex/${phoneHash}/${id}`] = indexEntry(oldIndex[id]);
-          updates[`returnRequestIndex/${legacy}/${id}`] = null;
-          // نخلي سجل الطلب نفسه يشاور على المفتاح الجديد، عشان اللوحة تكتب على المسار الصح.
-          updates[`returnRequests/${id}/phoneHash`] = phoneHash;
-        }
+        const fresh = {};
+        for (const id of ids) fresh[`returnRequestIndex/${phoneHash}/${id}`] = indexEntry(oldIndex[id]);
         try {
-          await dbPatch(updates);
-          migrated = ids.length;
-          index = (await dbReadPublic('returnRequestIndex/' + phoneHash)) || {};
+          await dbPatch(fresh);
+          diag.wroteNew = true;
         } catch (e) {
-          console.error('my-returns migrate failed', e && e.message, e && e.detail);
+          diag.errors.push('write_new:' + ((e && e.message) || 'fail'));
+        }
+        const afterWrite = (await dbReadPublic('returnRequestIndex/' + phoneHash)) || {};
+        if (Object.keys(afterWrite).length) {
+          index = afterWrite;
+          migrated = Object.keys(afterWrite).length;
+          // نخلي سجل الطلب نفسه يشاور على المفتاح الجديد عشان اللوحة تكتب على المسار الصح.
+          for (const id of ids) {
+            try {
+              await dbPatch({ [`returnRequests/${id}/phoneHash`]: phoneHash });
+              diag.phoneHashFixed++;
+            } catch (e) {
+              diag.errors.push('ph:' + id);
+            }
+          }
+          // وبعد ما اتأكدنا إن الجديد مقروء، نمسح القديم.
+          for (const id of ids) {
+            try {
+              await dbPatch({ [`returnRequestIndex/${legacy}/${id}`]: null });
+              diag.deletedOld++;
+            } catch (e) {
+              diag.errors.push('del:' + id);
+            }
+          }
         }
       }
     }
@@ -59,7 +78,7 @@ module.exports = async function handler(req, res) {
       };
     }).sort((a, b) => b.requestedAt - a.requestedAt);
 
-    res.status(200).json({ ok: true, returns, migrated });
+    res.status(200).json({ ok: true, returns, migrated, diag });
   } catch (e) {
     const status = e && e.status && e.status >= 400 && e.status < 600 ? e.status : 500;
     if (status >= 500) console.error('my-returns error', e && e.message);
