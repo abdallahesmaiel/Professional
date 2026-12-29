@@ -10,7 +10,7 @@ const PROJECT = 'rashfa-9d95d';
 async function adminDevices() {
   try {
     const token = await botToken();
-    const subs = (await dbGet('pushSubs', token)) || {};
+    const subs = (await dbGet('settings/adminDevices', token)) || {};
     return Object.entries(subs)
       .filter(([, s]) => s && s.kind === 'fcm' && s.fcmToken)
       .map(([id, s]) => ({ id, token: String(s.fcmToken) }));
@@ -23,7 +23,7 @@ async function adminDevices() {
 async function dropDevice(id) {
   try {
     const token = await botToken();
-    await dbDelete('pushSubs/' + id, token);
+    await dbDelete('settings/adminDevices/' + id, token);
   } catch (e) { /* تجاهل */ }
 }
 
