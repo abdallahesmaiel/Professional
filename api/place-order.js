@@ -6,6 +6,7 @@ const API_KEY = 'AIzaSyARX12v1lvgKaFhIoYWRtv1Nqxpt8zz8HE';
 const crypto = require('crypto');
 const { sendOrderPush } = require('./_push');
 const { sendOrderTelegram } = require('./_telegram');
+const { notifyNewOrder, notifyLowStock } = require('./_admin-push');
 
 let tokenCache = { token: '', exp: 0 };
 async function botToken() {
@@ -218,6 +219,36 @@ module.exports = async function handler(req, res) {
         new Promise((r) => setTimeout(r, 2500))
       ]);
     } catch (e) { console.warn('order telegram:', e && e.message); }
+    // إشعار تطبيق لوحة التحكم (FCM) — مستقل، ولو فشل مايوقفش الطلب
+    try {
+      await Promise.race([
+        notifyNewOrder(orderKey, order),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+    } catch (e) { console.warn('admin push order:', e && e.message); }
+    // تنبيه نفاذ المخزون بعد خصم الطلب (لو المنتج هيخلص)
+    try {
+      const low = [];
+      const seen = {};
+      for (const it of items) {
+        const pid = it.productId;
+        if (!pid || seen[pid]) continue;
+        seen[pid] = true;
+        const p = productCache[pid] || {};
+        const stock = Number(p.quantity ?? 10);
+        const ordered = items.filter((x) => x.productId === pid).reduce((s, x) => s + Number(x.quantity || 0), 0);
+        const left = stock - ordered;
+        const base = Number(p.initialStock || stock) || stock;
+        const thr = Math.max(1, Math.ceil(base * 0.05));
+        if (left <= thr) low.push({ name: p.name || it.name || 'منتج', left });
+      }
+      if (low.length) {
+        await Promise.race([
+          notifyLowStock(low),
+          new Promise((r) => setTimeout(r, 2000))
+        ]);
+      }
+    } catch (e) { console.warn('admin push stock:', e && e.message); }
     res.status(200).json({ ok: true, orderId: orderKey, order });
   } catch (e) {
     const status = e.status || 500;

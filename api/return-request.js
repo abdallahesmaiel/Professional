@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { botToken, dbGet } = require('./_push');
 const { dbPatch, dbReadPublic } = require('./_admin_db');
 const { keyFor, indexEntry } = require('./_index');
+const { notifyNewReturn } = require('./_admin-push');
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -187,6 +188,14 @@ module.exports = async function handler(req, res) {
       });
     }
     await dbPatch(updates);
+
+    // إشعار تطبيق لوحة التحكم — مستقل، ولو فشل مايوقفش الطلب
+    try {
+      await Promise.race([
+        notifyNewReturn(id, request),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+    } catch (e) { console.warn('admin push return:', e && e.message); }
 
     res.status(200).json({ ok: true, id, total, orderId });
   } catch (e) {
